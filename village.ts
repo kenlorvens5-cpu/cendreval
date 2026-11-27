@@ -1,91 +1,894 @@
 import * as THREE from 'three'
 
-export type Blocker = { minX: number; maxX: number; minZ: number; maxZ: number }
-export type VillageBlockout = { group: THREE.Group; blockers: Blocker[] }
+export type Blocker = {
+  minX: number
+  maxX: number
+  minZ: number
+  maxZ: number
+}
 
-/** Temporary geometry for the opening scene only; materials and architecture are not final art decisions. */
+export type VillageBlockout = {
+  group: THREE.Group
+  blockers: Blocker[]
+}
+
+/**
+ * Cendreval — village d'ouverture.
+ *
+ * Cette scène reste procédurale afin de pouvoir être facilement remplacée
+ * plus tard par de vrais assets 3D sans modifier le système de gameplay.
+ */
 export function buildVillageBlockout(): VillageBlockout {
   const group = new THREE.Group()
   const blockers: Blocker[] = []
-  const stone = new THREE.MeshStandardMaterial({ color: '#55514c', roughness: 0.98 })
-  const roof = new THREE.MeshStandardMaterial({ color: '#393633', roughness: 0.98 })
-  const dark = new THREE.MeshStandardMaterial({ color: '#171615', roughness: 1 })
-  const path = new THREE.MeshStandardMaterial({ color: '#625c54', roughness: 1 })
-  const blood = new THREE.MeshStandardMaterial({ color: '#4d201d', roughness: 1 })
-  const wood = new THREE.MeshStandardMaterial({ color: '#47423d', roughness: 0.98 })
 
-  const ground = new THREE.Mesh(new THREE.BoxGeometry(36, 0.35, 30), stone)
-  ground.position.set(0, -0.2, 0)
-  ground.receiveShadow = true
-  group.add(ground)
+  // ---------------------------------------------------------------------------
+  // Materials
+  // ---------------------------------------------------------------------------
 
-  const plaza = new THREE.Mesh(new THREE.CircleGeometry(4.8, 16), path)
-  plaza.rotation.x = -Math.PI / 2
-  plaza.position.set(0, -0.018, 0)
-  plaza.receiveShadow = true
-  group.add(plaza)
+  const groundMaterial = new THREE.MeshStandardMaterial({
+    color: '#34322f',
+    roughness: 1,
+  })
 
-  const road = new THREE.Mesh(new THREE.BoxGeometry(4, 0.04, 13), path)
-  road.position.set(0, 0.005, -8.5)
-  road.receiveShadow = true
-  group.add(road)
+  const stoneMaterial = new THREE.MeshStandardMaterial({
+    color: '#514d48',
+    roughness: 0.96,
+  })
 
-  const neighboringStreet = new THREE.Mesh(new THREE.BoxGeometry(12.8, 0.04, 3.2), path)
-  neighboringStreet.name = 'village-neighboring-street'
-  neighboringStreet.position.set(10.4, 0.005, 0)
-  neighboringStreet.receiveShadow = true
-  group.add(neighboringStreet)
+  const stoneDarkMaterial = new THREE.MeshStandardMaterial({
+    color: '#3e3b38',
+    roughness: 1,
+  })
 
-  const addHouse = (x: number, z: number, width: number, depth: number): void => {
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(width, 3, depth), stone)
-    wall.position.set(x, 1.5, z)
-    wall.castShadow = true
-    wall.receiveShadow = true
-    group.add(wall)
+  const roofMaterial = new THREE.MeshStandardMaterial({
+    color: '#292725',
+    roughness: 1,
+  })
 
-    const top = new THREE.Mesh(new THREE.ConeGeometry(width * 0.78, 1.45, 4), roof)
-    top.position.set(x, 3.65, z)
-    top.rotation.y = Math.PI / 4
-    top.castShadow = true
-    group.add(top)
+  const roofEdgeMaterial = new THREE.MeshStandardMaterial({
+    color: '#1f1d1b',
+    roughness: 1,
+  })
 
-    // A dark rectangle indicates an open doorway without committing to a detailed house style.
-    const doorway = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.75, 0.08), dark)
-    doorway.position.set(x + width * 0.12, 0.9, z + depth / 2 + 0.045)
-    group.add(doorway)
-    blockers.push({ minX: x - width / 2, maxX: x + width / 2, minZ: z - depth / 2, maxZ: z + depth / 2 })
+  const woodMaterial = new THREE.MeshStandardMaterial({
+    color: '#3b3029',
+    roughness: 1,
+  })
+
+  const woodDarkMaterial = new THREE.MeshStandardMaterial({
+    color: '#261f1b',
+    roughness: 1,
+  })
+
+  const roadMaterial = new THREE.MeshStandardMaterial({
+    color: '#5a534b',
+    roughness: 1,
+  })
+
+  const dirtMaterial = new THREE.MeshStandardMaterial({
+    color: '#433d37',
+    roughness: 1,
+  })
+
+  const darkMaterial = new THREE.MeshStandardMaterial({
+    color: '#11100f',
+    roughness: 1,
+  })
+
+  const glassMaterial = new THREE.MeshStandardMaterial({
+    color: '#202425',
+    roughness: 0.7,
+    metalness: 0.05,
+  })
+
+  const bloodMaterial = new THREE.MeshStandardMaterial({
+    color: '#451b19',
+    roughness: 1,
+  })
+
+  const bloodDarkMaterial = new THREE.MeshStandardMaterial({
+    color: '#28100f',
+    roughness: 1,
+  })
+
+  const mossMaterial = new THREE.MeshStandardMaterial({
+    color: '#272c24',
+    roughness: 1,
+  })
+
+  // ---------------------------------------------------------------------------
+  // Helpers
+  // ---------------------------------------------------------------------------
+
+  const addBox = (
+    geometry: THREE.BoxGeometry,
+    material: THREE.Material,
+    position: THREE.Vector3,
+    options: {
+      castShadow?: boolean
+      receiveShadow?: boolean
+      name?: string
+    } = {},
+  ): THREE.Mesh => {
+    const mesh = new THREE.Mesh(geometry, material)
+    mesh.position.copy(position)
+    mesh.castShadow = options.castShadow ?? false
+    mesh.receiveShadow = options.receiveShadow ?? false
+
+    if (options.name) {
+      mesh.name = options.name
+    }
+
+    group.add(mesh)
+    return mesh
   }
 
-  addHouse(-10, -6.4, 5.2, 4.2)
-  addHouse(10.2, -5.8, 4.8, 4.4)
-  addHouse(-10.4, 6.5, 4.6, 4.2)
-  addHouse(9.7, 7.1, 5.2, 4.6)
+  const addBlocker = (
+    x: number,
+    z: number,
+    width: number,
+    depth: number,
+    padding = 0,
+  ): void => {
+    blockers.push({
+      minX: x - width / 2 - padding,
+      maxX: x + width / 2 + padding,
+      minZ: z - depth / 2 - padding,
+      maxZ: z + depth / 2 + padding,
+    })
+  }
 
-  // Blood marks loosely follow the road toward the woods, as described in the design notes.
-  for (const [x, z, scale] of [[-0.55, -2.1, 1], [0.28, -4.3, 0.75], [-0.1, -6.6, 0.9], [0.45, -9.1, 0.68], [0.05, -11.1, 0.55]] as const) {
-    const stain = new THREE.Mesh(new THREE.CircleGeometry(0.32 * scale, 9), blood)
+  // ---------------------------------------------------------------------------
+  // Ground
+  // ---------------------------------------------------------------------------
+
+  const ground = addBox(
+    new THREE.BoxGeometry(36, 0.35, 30),
+    groundMaterial,
+    new THREE.Vector3(0, -0.2, 0),
+    {
+      receiveShadow: true,
+      name: 'village-ground',
+    },
+  )
+
+  ground.castShadow = false
+
+  // ---------------------------------------------------------------------------
+  // Central plaza
+  // ---------------------------------------------------------------------------
+
+  const plaza = new THREE.Mesh(
+    new THREE.CircleGeometry(5.2, 24),
+    roadMaterial,
+  )
+
+  plaza.rotation.x = -Math.PI / 2
+  plaza.position.set(0, -0.015, 0)
+  plaza.receiveShadow = true
+  plaza.name = 'village-central-plaza'
+
+  group.add(plaza)
+
+  // Slightly irregular stones around the plaza.
+  const plazaStoneMaterial = new THREE.MeshStandardMaterial({
+    color: '#4a4641',
+    roughness: 1,
+  })
+
+  const plazaStoneCount = 18
+
+  for (let i = 0; i < plazaStoneCount; i += 1) {
+    const angle = (i / plazaStoneCount) * Math.PI * 2
+    const radius = 4.35
+
+    const stone = new THREE.Mesh(
+      new THREE.BoxGeometry(0.72, 0.08, 0.42),
+      plazaStoneMaterial,
+    )
+
+    stone.position.set(
+      Math.cos(angle) * radius,
+      0.025,
+      Math.sin(angle) * radius,
+    )
+
+    stone.rotation.y = angle + Math.PI / 2
+    stone.receiveShadow = true
+
+    group.add(stone)
+  }
+
+  // ---------------------------------------------------------------------------
+  // Main road toward the woods
+  // ---------------------------------------------------------------------------
+
+  const mainRoad = addBox(
+    new THREE.BoxGeometry(4.4, 0.045, 13.5),
+    roadMaterial,
+    new THREE.Vector3(0, 0.005, -8.5),
+    {
+      receiveShadow: true,
+      name: 'village-road-to-woods',
+    },
+  )
+
+  mainRoad.castShadow = false
+
+  // Cross street.
+  const neighboringStreet = addBox(
+    new THREE.BoxGeometry(12.8, 0.045, 3.2),
+    roadMaterial,
+    new THREE.Vector3(10.4, 0.005, 0),
+    {
+      receiveShadow: true,
+      name: 'village-neighboring-street',
+    },
+  )
+
+  neighboringStreet.castShadow = false
+
+  // Smaller dirt paths.
+  const leftPath = addBox(
+    new THREE.BoxGeometry(2.2, 0.035, 8.5),
+    dirtMaterial,
+    new THREE.Vector3(-6.5, 0.006, 3.3),
+    {
+      receiveShadow: true,
+      name: 'village-left-path',
+    },
+  )
+
+  leftPath.castShadow = false
+
+  const rightPath = addBox(
+    new THREE.BoxGeometry(2.2, 0.035, 8.5),
+    dirtMaterial,
+    new THREE.Vector3(6.4, 0.006, 3.2),
+    {
+      receiveShadow: true,
+      name: 'village-right-path',
+    },
+  )
+
+  rightPath.castShadow = false
+
+  // ---------------------------------------------------------------------------
+  // House builder
+  // ---------------------------------------------------------------------------
+
+  const addHouse = (
+    x: number,
+    z: number,
+    width: number,
+    depth: number,
+    rotation = 0,
+  ): void => {
+    const house = new THREE.Group()
+
+    house.position.set(x, 0, z)
+    house.rotation.y = rotation
+
+    // Main walls.
+    const wall = new THREE.Mesh(
+      new THREE.BoxGeometry(width, 3, depth),
+      stoneMaterial,
+    )
+
+    wall.position.y = 1.5
+    wall.castShadow = true
+    wall.receiveShadow = true
+    house.add(wall)
+
+    // Lower darker stone band.
+    const lowerBand = new THREE.Mesh(
+      new THREE.BoxGeometry(width + 0.06, 0.48, depth + 0.06),
+      stoneDarkMaterial,
+    )
+
+    lowerBand.position.y = 0.34
+    lowerBand.castShadow = true
+    lowerBand.receiveShadow = true
+    house.add(lowerBand)
+
+    // Roof.
+    const roof = new THREE.Mesh(
+      new THREE.ConeGeometry(
+        Math.max(width, depth) * 0.78,
+        1.55,
+        4,
+      ),
+      roofMaterial,
+    )
+
+    roof.position.y = 3.72
+    roof.rotation.y = Math.PI / 4
+    roof.scale.z = depth / width
+    roof.castShadow = true
+    roof.receiveShadow = true
+    house.add(roof)
+
+    // Roof edge.
+    const roofEdge = new THREE.Mesh(
+      new THREE.BoxGeometry(width * 0.95, 0.16, depth * 0.95),
+      roofEdgeMaterial,
+    )
+
+    roofEdge.position.y = 3.05
+    roofEdge.castShadow = true
+    house.add(roofEdge)
+
+    // Door.
+    const doorway = new THREE.Mesh(
+      new THREE.BoxGeometry(0.92, 1.8, 0.1),
+      darkMaterial,
+    )
+
+    doorway.position.set(
+      width * 0.08,
+      0.9,
+      depth / 2 + 0.055,
+    )
+
+    house.add(doorway)
+
+    // Wooden door frame.
+    const doorFrameLeft = new THREE.Mesh(
+      new THREE.BoxGeometry(0.12, 1.95, 0.18),
+      woodDarkMaterial,
+    )
+
+    doorFrameLeft.position.set(
+      width * 0.08 - 0.52,
+      0.98,
+      depth / 2 + 0.08,
+    )
+
+    doorFrameLeft.castShadow = true
+    house.add(doorFrameLeft)
+
+    const doorFrameRight = doorFrameLeft.clone()
+    doorFrameRight.position.x += 1.04
+    house.add(doorFrameRight)
+
+    const doorFrameTop = new THREE.Mesh(
+      new THREE.BoxGeometry(1.16, 0.14, 0.18),
+      woodDarkMaterial,
+    )
+
+    doorFrameTop.position.set(
+      width * 0.08,
+      1.92,
+      depth / 2 + 0.08,
+    )
+
+    doorFrameTop.castShadow = true
+    house.add(doorFrameTop)
+
+    // Windows.
+    const addWindow = (
+      windowX: number,
+      windowZ: number,
+      rotationY: number,
+    ): void => {
+      const frame = new THREE.Mesh(
+        new THREE.BoxGeometry(1.0, 0.95, 0.12),
+        woodDarkMaterial,
+      )
+
+      frame.position.set(windowX, 1.55, windowZ)
+      frame.rotation.y = rotationY
+      frame.castShadow = true
+      house.add(frame)
+
+      const glass = new THREE.Mesh(
+        new THREE.BoxGeometry(0.72, 0.67, 0.04),
+        glassMaterial,
+      )
+
+      glass.position.set(
+        windowX,
+        1.55,
+        windowZ + (rotationY === 0 ? 0.07 : 0),
+      )
+
+      glass.rotation.y = rotationY
+      house.add(glass)
+
+      const verticalBar = new THREE.Mesh(
+        new THREE.BoxGeometry(0.07, 0.72, 0.08),
+        woodDarkMaterial,
+      )
+
+      verticalBar.position.set(windowX, 1.55, windowZ + 0.1)
+      verticalBar.rotation.y = rotationY
+      house.add(verticalBar)
+
+      const horizontalBar = new THREE.Mesh(
+        new THREE.BoxGeometry(0.78, 0.07, 0.08),
+        woodDarkMaterial,
+      )
+
+      horizontalBar.position.set(windowX, 1.55, windowZ + 0.1)
+      horizontalBar.rotation.y = rotationY
+      house.add(horizontalBar)
+    }
+
+    addWindow(-width * 0.25, depth / 2 + 0.07, 0)
+    addWindow(width * 0.25, -depth / 2 - 0.07, 0)
+
+    // Heavy wooden beams.
+    const verticalBeamLeft = new THREE.Mesh(
+      new THREE.BoxGeometry(0.16, 3.1, 0.18),
+      woodMaterial,
+    )
+
+    verticalBeamLeft.position.set(
+      -width / 2 + 0.12,
+      1.55,
+      depth / 2 + 0.1,
+    )
+
+    verticalBeamLeft.castShadow = true
+    house.add(verticalBeamLeft)
+
+    const verticalBeamRight = verticalBeamLeft.clone()
+
+    verticalBeamRight.position.x = width / 2 - 0.12
+    house.add(verticalBeamRight)
+
+    const horizontalBeam = new THREE.Mesh(
+      new THREE.BoxGeometry(width, 0.18, 0.2),
+      woodMaterial,
+    )
+
+    horizontalBeam.position.set(0, 2.35, depth / 2 + 0.1)
+    horizontalBeam.castShadow = true
+    house.add(horizontalBeam)
+
+    // Small chimney.
+    const chimney = new THREE.Mesh(
+      new THREE.BoxGeometry(0.55, 1.15, 0.55),
+      stoneDarkMaterial,
+    )
+
+    chimney.position.set(
+      width * 0.25,
+      4.0,
+      -depth * 0.15,
+    )
+
+    chimney.castShadow = true
+    chimney.receiveShadow = true
+    house.add(chimney)
+
+    // A little moss near the bottom of the wall.
+    const moss = new THREE.Mesh(
+      new THREE.BoxGeometry(width * 0.7, 0.12, 0.12),
+      mossMaterial,
+    )
+
+    moss.position.set(0, 0.58, depth / 2 + 0.08)
+    house.add(moss)
+
+    group.add(house)
+
+    // The whole house remains a gameplay blocker.
+    const cos = Math.abs(Math.cos(rotation))
+    const sin = Math.abs(Math.sin(rotation))
+
+    const rotatedWidth = width * cos + depth * sin
+    const rotatedDepth = width * sin + depth * cos
+
+    blockers.push({
+      minX: x - rotatedWidth / 2,
+      maxX: x + rotatedWidth / 2,
+      minZ: z - rotatedDepth / 2,
+      maxZ: z + rotatedDepth / 2,
+    })
+  }
+
+  // Four main houses around the village.
+  addHouse(-10, -6.4, 5.2, 4.2, 0.02)
+  addHouse(10.2, -5.8, 4.8, 4.4, -0.04)
+  addHouse(-10.4, 6.5, 4.6, 4.2, -0.03)
+  addHouse(9.7, 7.1, 5.2, 4.6, 0.05)
+
+  // ---------------------------------------------------------------------------
+  // Central abandoned well
+  // ---------------------------------------------------------------------------
+
+  const well = new THREE.Group()
+  well.position.set(0, 0, 0)
+
+  const wellBase = new THREE.Mesh(
+    new THREE.CylinderGeometry(1.35, 1.45, 0.65, 12),
+    stoneDarkMaterial,
+  )
+
+  wellBase.position.y = 0.32
+  wellBase.castShadow = true
+  wellBase.receiveShadow = true
+  well.add(wellBase)
+
+  const wellOpening = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.88, 0.88, 0.18, 12),
+    darkMaterial,
+  )
+
+  wellOpening.position.y = 0.69
+  well.add(wellOpening)
+
+  const wellTop = new THREE.Mesh(
+    new THREE.TorusGeometry(1.0, 0.18, 6, 12),
+    stoneMaterial,
+  )
+
+  wellTop.rotation.x = Math.PI / 2
+  wellTop.position.y = 0.76
+  wellTop.castShadow = true
+  well.add(wellTop)
+
+  const wellPostLeft = new THREE.Mesh(
+    new THREE.BoxGeometry(0.18, 2.1, 0.18),
+    woodDarkMaterial,
+  )
+
+  wellPostLeft.position.set(-0.9, 1.55, 0)
+  wellPostLeft.castShadow = true
+  well.add(wellPostLeft)
+
+  const wellPostRight = wellPostLeft.clone()
+  wellPostRight.position.x = 0.9
+  well.add(wellPostRight)
+
+  const wellRoof = new THREE.Mesh(
+    new THREE.ConeGeometry(1.35, 0.8, 4),
+    roofMaterial,
+  )
+
+  wellRoof.position.y = 2.6
+  wellRoof.rotation.y = Math.PI / 4
+  wellRoof.castShadow = true
+  well.add(wellRoof)
+
+  group.add(well)
+
+  // ---------------------------------------------------------------------------
+  // Small environmental props
+  // ---------------------------------------------------------------------------
+
+  const addBarrel = (x: number, z: number, rotation = 0): void => {
+    const barrel = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.42, 0.48, 0.85, 10),
+      woodMaterial,
+    )
+
+    barrel.position.set(x, 0.43, z)
+    barrel.rotation.z = Math.PI / 2
+    barrel.rotation.y = rotation
+    barrel.castShadow = true
+    barrel.receiveShadow = true
+    group.add(barrel)
+
+    const ring1 = new THREE.Mesh(
+      new THREE.TorusGeometry(0.43, 0.045, 5, 10),
+      woodDarkMaterial,
+    )
+
+    ring1.rotation.y = Math.PI / 2
+    ring1.position.copy(barrel.position)
+    ring1.position.x -= 0.25
+    ring1.rotation.z = Math.PI / 2
+    ring1.rotation.y = rotation
+    group.add(ring1)
+
+    const ring2 = ring1.clone()
+    ring2.position.x += 0.5
+    group.add(ring2)
+  }
+
+  const addCrate = (x: number, z: number, size = 0.75): void => {
+    const crate = addBox(
+      new THREE.BoxGeometry(size, size, size),
+      woodMaterial,
+      new THREE.Vector3(x, size / 2, z),
+      {
+        castShadow: true,
+        receiveShadow: true,
+        name: 'village-crate',
+      },
+    )
+
+    crate.rotation.y = 0.15
+  }
+
+  addBarrel(-5.9, -2.5, 0.2)
+  addBarrel(6.1, -2.2, -0.25)
+  addBarrel(7.1, 4.8, 0.4)
+
+  addCrate(-6.4, -3.1)
+  addCrate(-5.8, -3.65, 0.62)
+  addCrate(6.8, -3.0)
+  addCrate(7.45, -3.2, 0.6)
+
+  // ---------------------------------------------------------------------------
+  // Broken fences
+  // ---------------------------------------------------------------------------
+
+  const addFence = (
+    x: number,
+    z: number,
+    length: number,
+    rotation = 0,
+  ): void => {
+    const fence = new THREE.Group()
+
+    fence.position.set(x, 0, z)
+    fence.rotation.y = rotation
+
+    const postCount = Math.max(2, Math.floor(length / 1.4))
+
+    for (let i = 0; i < postCount; i += 1) {
+      const t = postCount === 1 ? 0.5 : i / (postCount - 1)
+
+      const post = new THREE.Mesh(
+        new THREE.BoxGeometry(0.16, 1.05, 0.16),
+        woodDarkMaterial,
+      )
+
+      post.position.set(
+        -length / 2 + t * length,
+        0.52,
+        0,
+      )
+
+      post.rotation.z =
+        i % 2 === 0 ? 0.02 : -0.08
+
+      post.castShadow = true
+      fence.add(post)
+    }
+
+    const rail = new THREE.Mesh(
+      new THREE.BoxGeometry(length, 0.14, 0.12),
+      woodMaterial,
+    )
+
+    rail.position.y = 0.62
+    rail.castShadow = true
+    fence.add(rail)
+
+    const lowerRail = rail.clone()
+    lowerRail.position.y = 0.32
+    fence.add(lowerRail)
+
+    group.add(fence)
+  }
+
+  addFence(-5.8, 8.8, 5.0, 0.03)
+  addFence(5.8, 8.9, 4.6, -0.02)
+
+  // ---------------------------------------------------------------------------
+  // Blood trail toward the woods
+  // ---------------------------------------------------------------------------
+
+  const bloodTrail: ReadonlyArray<
+    readonly [number, number, number, number]
+  > = [
+    [-0.55, -2.1, 1.0, 0.0],
+    [0.28, -4.3, 0.75, 0.45],
+    [-0.1, -6.6, 0.9, -0.2],
+    [0.45, -9.1, 0.68, 0.3],
+    [0.05, -11.1, 0.55, -0.4],
+    [-0.32, -12.0, 0.36, 0.2],
+  ]
+
+  for (const [x, z, scale, rotation] of bloodTrail) {
+    const stain = new THREE.Mesh(
+      new THREE.CircleGeometry(0.36 * scale, 12),
+      bloodMaterial,
+    )
+
     stain.rotation.x = -Math.PI / 2
-    stain.rotation.z = (x + z) * 0.22
-    stain.position.set(x, 0.03, z)
-    stain.scale.set(1.2, 0.72, 1)
+    stain.rotation.z = rotation
+    stain.position.set(x, 0.035, z)
+    stain.scale.set(1.35, 0.7, 1)
+    stain.receiveShadow = true
+
     group.add(stain)
   }
 
-  // Sparse tree forms establish the forest edge; this remains a blockout, not a final forest asset.
-  for (const [x, z] of [[-16, -13], [-11, -15], [-6, -14], [6, -15], [12, -14], [16, -12], [-16, 10], [16, 9]] as const) {
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.32, 2.8, 6), wood)
-    trunk.position.set(x, 1.4, z)
-    trunk.castShadow = true
-    group.add(trunk)
-    const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15, 0), roof)
-    crown.position.set(x, 3.2, z)
-    crown.scale.set(1.05, 1.35, 1.05)
-    crown.castShadow = true
-    group.add(crown)
-    blockers.push({ minX: x - 0.5, maxX: x + 0.5, minZ: z - 0.5, maxZ: z + 0.5 })
+  // Small darker spots around the main trail.
+  const bloodDrops: ReadonlyArray<readonly [number, number, number]> = [
+    [-0.9, -3.0, 0.2],
+    [0.7, -5.2, 0.16],
+    [-0.55, -7.5, 0.14],
+    [0.85, -8.1, 0.18],
+    [-0.5, -10.2, 0.13],
+    [0.5, -10.8, 0.11],
+  ]
+
+  for (const [x, z, size] of bloodDrops) {
+    const drop = new THREE.Mesh(
+      new THREE.CircleGeometry(size, 8),
+      bloodDarkMaterial,
+    )
+
+    drop.rotation.x = -Math.PI / 2
+    drop.position.set(x, 0.037, z)
+    group.add(drop)
   }
 
-  return { group, blockers }
+  // ---------------------------------------------------------------------------
+  // Forest edge
+  // ---------------------------------------------------------------------------
+
+  const addTree = (
+    x: number,
+    z: number,
+    scale: number,
+  ): void => {
+    const tree = new THREE.Group()
+
+    const trunk = new THREE.Mesh(
+      new THREE.CylinderGeometry(
+        0.24 * scale,
+        0.38 * scale,
+        3.0 * scale,
+        7,
+      ),
+      woodDarkMaterial,
+    )
+
+    trunk.position.y = 1.5 * scale
+    trunk.castShadow = true
+    trunk.receiveShadow = true
+    tree.add(trunk)
+
+    const lowerCrown = new THREE.Mesh(
+      new THREE.DodecahedronGeometry(1.15 * scale, 0),
+      roofMaterial,
+    )
+
+    lowerCrown.position.y = 3.1 * scale
+    lowerCrown.scale.set(1.0, 1.25, 1.0)
+    lowerCrown.castShadow = true
+    tree.add(lowerCrown)
+
+    const upperCrown = new THREE.Mesh(
+      new THREE.DodecahedronGeometry(0.85 * scale, 0),
+      roofEdgeMaterial,
+    )
+
+    upperCrown.position.y = 4.0 * scale
+    upperCrown.scale.set(1.1, 1.25, 1.1)
+    upperCrown.castShadow = true
+    tree.add(upperCrown)
+
+    tree.position.set(x, 0, z)
+
+    group.add(tree)
+
+    blockers.push({
+      minX: x - 0.55 * scale,
+      maxX: x + 0.55 * scale,
+      minZ: z - 0.55 * scale,
+      maxZ: z + 0.55 * scale,
+    })
+  }
+
+  const forestTrees: ReadonlyArray<
+    readonly [number, number, number]
+  > = [
+    [-16.0, -13.0, 1.05],
+    [-12.0, -14.6, 0.9],
+    [-7.0, -14.4, 1.1],
+    [6.0, -14.8, 1.0],
+    [11.5, -14.1, 0.95],
+    [16.0, -12.0, 1.15],
+    [-16.0, 10.5, 1.0],
+    [16.0, 9.2, 1.05],
+  ]
+
+  for (const [x, z, scale] of forestTrees) {
+    addTree(x, z, scale)
+  }
+
+  // ---------------------------------------------------------------------------
+  // Dead vegetation
+  // ---------------------------------------------------------------------------
+
+  const addDeadBush = (
+    x: number,
+    z: number,
+    scale: number,
+  ): void => {
+    const bush = new THREE.Group()
+
+    for (let i = 0; i < 5; i += 1) {
+      const branch = new THREE.Mesh(
+        new THREE.CylinderGeometry(
+          0.025 * scale,
+          0.05 * scale,
+          0.9 * scale,
+          5,
+        ),
+        woodDarkMaterial,
+      )
+
+      branch.position.set(
+        (i - 2) * 0.12 * scale,
+        0.42 * scale,
+        Math.sin(i * 1.8) * 0.12 * scale,
+      )
+
+      branch.rotation.z =
+        (i - 2) * 0.18
+
+      branch.rotation.x =
+        (i % 2 === 0 ? 1 : -1) * 0.18
+
+      branch.castShadow = true
+      bush.add(branch)
+    }
+
+    bush.position.set(x, 0, z)
+    bush.scale.setScalar(scale)
+
+    group.add(bush)
+  }
+
+  addDeadBush(-7.4, -1.5, 1.0)
+  addDeadBush(7.4, -1.1, 0.85)
+  addDeadBush(-7.2, 5.0, 0.9)
+  addDeadBush(7.0, 5.4, 1.0)
+  addDeadBush(-4.8, 11.0, 0.8)
+  addDeadBush(4.6, 11.2, 0.75)
+
+  // ---------------------------------------------------------------------------
+  // Small debris
+  // ---------------------------------------------------------------------------
+
+  const debrisPositions: ReadonlyArray<
+    readonly [number, number, number]
+  > = [
+    [-8.1, -4.1, 0.22],
+    [-8.5, 2.1, 0.18],
+    [8.0, 2.6, 0.2],
+    [7.4, 6.4, 0.16],
+    [-8.0, 7.5, 0.2],
+  ]
+
+  for (const [x, z, size] of debrisPositions) {
+    const debris = new THREE.Mesh(
+      new THREE.DodecahedronGeometry(size, 0),
+      stoneDarkMaterial,
+    )
+
+    debris.position.set(x, size * 0.45, z)
+    debris.rotation.set(
+      x * 0.1,
+      z * 0.13,
+      x * 0.07,
+    )
+
+    debris.castShadow = true
+    debris.receiveShadow = true
+
+    group.add(debris)
+  }
+
+  return {
+    group,
+    blockers,
+  }
 }
 
-export const VILLAGE_BOUNDS = { minX: -16.8, maxX: 16.8, minZ: -13.8, maxZ: 13.8 }
+export const VILLAGE_BOUNDS = {
+  minX: -16.8,
+  maxX: 16.8,
+  minZ: -13.8,
+  maxZ: 13.8,
+}
