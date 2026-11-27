@@ -1,0 +1,212 @@
+# Notes de conception — Cendreval
+
+Ce document conserve les éléments racontés et les choix confirmés par l’utilisateur. Les questions encore ouvertes ne doivent pas être comblées par des suppositions.
+
+## Histoire de la première partie — bêta
+
+### Enquête au village
+
+Le jeu se déroule dans un monde médiéval, dans un petit village. Le protagoniste est un jeune homme de 23 ans, chevalier, envoyé enquêter sur la mort mystérieuse des animaux du village où il a grandi. Sur place, il constate que les animaux sont vidés de leur sang et se comportent comme des possédés, attaquant ce qui s’approche.
+
+### Bois sombres et église
+
+Le chevalier décide de parcourir les bois sombres environnants afin de trouver l’origine de la corruption animale. Ces bois sont dépourvus de soleil; les animaux infectés s’y réfugient comme s’ils se cachaient du soleil. Il y rencontre parfois des gens qu’il connaissait, tous devenus des bêtes qui cherchent à le mordre pour boire son sang. En s’enfonçant dans les bois, il découvre une vieille église.
+
+### Passage secret et catacombes
+
+Une fois dans l’église, il découvre un passage secret qui mène à une catacombe sous l’église. Il y voit des symboles anciens qui ne sont jamais apparus dans les manuscrits de l’église. Il rencontre des créatures ressemblant à des enfants, qui ont peur de la lumière émanant de son épée enflammée, utilisée comme lampe torche.
+
+Au bout de la catacombe, il arrive dans une grande salle où se trouvent les corps des habitants disparus, vidés de leur sang. Au milieu se tient un prêtre à l’apparence humaine. Il dégage la même odeur nauséabonde que les autres créatures, a les yeux rouge sang et des dents pointues comparées à celles des vampires.
+
+### Combat, morsure et fin de la bêta
+
+Un combat féroce éclate entre le chevalier et le prêtre vampire, au milieu des corps exsangues. Le chevalier découvre que seule l’apparence du prêtre est humaine. Le joueur doit perdre le combat; une fois vaincu, le chevalier est mordu. Le prêtre le laisse pour mort.
+
+Le chevalier se réveille dix ans plus tard. L’utilisateur a confirmé que ce réveil fait partie de la fin de la première partie et de la bêta; celle-ci s’arrête sur une scène de réveil, sans rendre le contrôle au joueur à ce moment-là. La discussion de la deuxième partie est reportée.
+
+## Règles de l’univers et du protagoniste
+
+L’épée est l’arme principale du chevalier et lui a été remise lorsqu’il est devenu chevalier. L’épée de chaque chevalier porte une flamme lorsqu’elle est dégainée dans l’obscurité. Elle a été bénie par le dieu Soleil. Cette flamme purifie l’âme des personnes mordues par les vampires et constitue, selon l’utilisateur, la seule chose pouvant les tuer.
+
+Les personnes mordues deviennent des bêtes assoiffées de sang, sans morale ni distinction; elles se déforment et prennent une apparence plus démoniaque.
+
+Le chevalier reçoit mieux les gènes vampiriques que les autres. Il n’a pas peur du soleil, arrive à contenir sa soif et, surtout, reste humain malgré les changements apportés par les gènes vampiriques. Capacités citées : vitesse, force, visions nocturnes, manipulation du sang, et d’autres encore à préciser. Le moment et les détails de la découverte de ces pouvoirs restent à clarifier; l’utilisateur a indiqué que leur évolution plus poussée suit le réveil après dix ans.
+
+## Gameplay confirmé ou évoqué pour la bêta
+
+L’utilisateur imagine une exploration libre et simple : on rencontre des monstres et on les tue; plus on s’enfonce dans les bois, plus l’atmosphère change; de petits pots cassables rendent de la vie.
+
+Le chevalier est ici un enquêteur qui analyse ses adversaires et reste davantage sur la défensive. Le joueur doit ressentir cette attitude; l’utilisateur ne demande pas une action distincte d’analyse à déclencher. Le ressenti souhaité est une légère confusion et une incompréhension de la situation.
+
+Les pistes retenues par l’utilisateur pour exprimer ce mystère sont : mouvements étranges des bêtes, attaques qui restent lisibles, réactions mystérieuses des bêtes à la flamme de l’épée, et observations du chevalier après les combats.
+
+Après les combats, le chevalier prend des notes et le joueur le voit les écrire. Le joueur peut lire leur contenu grâce aux dialogues. Les dialogues sont uniquement en texte, sans voix, afin de ne pas augmenter le travail à réaliser. Ils apparaissent comme des sous-titres, accompagnés à côté de l’image du personnage qui parle. Cette image est un portrait du personnage, sous forme d’illustration dessinée.
+
+## Évolution du combat évoquée par l’utilisateur
+
+Avant le réveil dix ans plus tard, les combats sont décrits comme « bourrains »; le chevalier enquêteur y est toutefois davantage sur la défensive et analyse ses adversaires. Le sens précis de « bourrains » reste à clarifier; plusieurs règles de combat de la première partie sont maintenant précisées ci-dessous.
+
+Après le réveil, les combats deviennent plus rapides, davantage concentrés sur l’attaque, avec des patterns à suivre; les niveaux de combat diffèrent selon le type d’ennemi. Ces détails de l’après-réveil sont conservés pour une discussion ultérieure, puisque la deuxième partie est reportée.
+
+### Combat de la première partie — choix confirmés le 27 novembre 2026
+
+- L’attaque à l’épée forme une suite de trois coups déclenchés par des taps successifs à un rythme précis; le troisième est plus puissant et repousse la bête. Si un tap manque le rythme, le coup part tout de même, mais la chaîne repart au premier coup. La fenêtre exacte entre les taps reste à régler.
+- Une attaque ordinaire déclenchée par un tap vise automatiquement une bête proche; si plusieurs bêtes sont à portée, elle cible celle dont l’attaque est la plus imminente.
+- Le joueur peut interrompre immédiatement la suite pour parer ou esquiver.
+- Une parade réussie, qui demande un timing aussi précis que l’esquive parfaite, ouvre brièvement la bête à une attaque que le joueur doit déclencher lui-même; il s’agit d’un contre spécial plus puissant.
+- Une esquive parfaitement minutée, déclenchée pendant que l’ennemi frappe, ouvre aussi brièvement une occasion de déclencher ce contre spécial.
+- Le contre spécial inflige davantage de dégâts, repousse la bête et interrompt son attaque.
+- Le contre spécial vise toujours la bête dont l’attaque a été parée ou esquivée, même si d’autres bêtes sont présentes.
+- Le combo de trois coups et le contre spécial s’appliquent également au prêtre final; le tirage de 1 % est conservé à chaque coup porté.
+- Avant la morsure, le chevalier ne reçoit pas de capacité active spéciale supplémentaire; les détails de timing et de durée des ouvertures restent à préciser.
+- Les bêtes contaminées du village attaquent par un bond suivi d’une morsure, annoncé clairement.
+- Le signe visuel choisi pour l’avertissement est que la bête se tasse sur ses pattes avant de sauter.
+- En combat contre ces bêtes, la flamme éclaire mais ne les gêne pas directement.
+- Les deux premiers coups de l’épée ne stoppent pas le bond annoncé; seul le troisième coup repousse la bête et interrompt son bond.
+- Après le bond et la morsure, la bête marque une courte pause avant de préparer son prochain bond.
+- Si une morsure atteint le chevalier, elle lui fait perdre de la vie et le déstabilise brièvement, interrompant sa combinaison; la durée exacte reste à régler.
+- Jusqu’à deux bêtes peuvent annoncer et effectuer leur bond en même temps lorsqu’elles combattent en groupe.
+- Si deux bêtes frappent ensemble, une parade ne bloque qu’une seule bête; l’esquive sert à éviter l’autre.
+- Quand deux attaques se chevauchent, la parade vise automatiquement la bête dont le coup arrivera le plus tôt.
+
+## Préférences générales déjà exprimées
+
+- Genre et ambiance : dark fantasy, avec Blasphemous comme référence d’ambiance et Hades comme référence roguelike. Il s’agit de références de genre seulement; l’univers, les personnages, le récit, les visuels, les cartes, les noms et les musiques doivent rester originaux.
+- Caméra choisie : 3D isométrique, vue du dessus.
+- Jeu solo hors ligne.
+- Langue souhaitée : français.
+- La première partie servira de bêta.
+- L’utilisateur veut raconter l’histoire lui-même et préciser ses choix de gameplay et de graphismes.
+
+## Méthode de travail demandée par l’utilisateur
+
+Toujours poser des questions et attendre les réponses avant de décider du gameplay, des graphismes ou des autres éléments. Avancer une question à la fois, ne pas inventer de détails et garder les réponses pour la suite. L’utilisateur a demandé à être aidé par des exemples lorsqu’il en a besoin.
+
+L’utilisateur a explicitement demandé de commencer la première partie / bêta et a choisi une armure complète pour le chevalier. L’implémentation peut avancer à partir des éléments confirmés; les détails restants de son apparence doivent être discutés avant toute génération de son modèle.
+
+## Blueprint et points encore ouverts
+
+Le Blueprint approuvé à la révision 2 a été mis à jour à la révision 3 pour refléter le périmètre de la bêta. Les choix de production d’assets 3D par IA et de rigging/animation, conservés du Blueprint, ne fixent pas l’apparence du chevalier; ne pas générer son modèle tant que ses détails ne sont pas définis avec l’utilisateur.
+
+À préciser avec l’utilisateur avant toute réalisation : le sens de « bourrains », les actions de combat durant la bêta, le style graphique exact des portraits dessinés et du monde, le détail des ennemis et de leurs comportements, la présentation exacte des dialogues, ainsi que les capacités vampiriques non encore décrites.
+
+
+## Modèle 3D et portrait du chevalier — choix confirmé
+
+L’utilisateur confirme qu’il veut un modèle 3D du chevalier et que ce modèle servira aussi pour son portrait de dialogue. Ce choix remplace la préférence précédente pour une illustration dessinée. Ne pas lancer la génération du modèle avant d’avoir défini son apparence avec l’utilisateur et obtenu son feu vert pour la production.
+
+
+## Structure de la carte — premier choix confirmé
+
+L’utilisateur préfère plusieurs zones reliées entre elles plutôt qu’une seule grande carte continue. Les lieux déjà présents dans son récit sont le village, les bois sombres, la vieille église et les catacombes. La manière précise de les relier reste à définir avec lui.
+
+
+## Retours entre zones et progression par quêtes — précision de l’utilisateur
+
+Le joueur peut revenir dans les zones déjà visitées. À certains moments de l’histoire, il doit accomplir une quête pour pouvoir continuer. Les quêtes obligatoires et les points de blocage ne sont pas encore définis.
+
+
+## Première quête obligatoire de la bêta
+
+L’utilisateur précise que la quête consiste à trouver la source de l’infection signalée par les habitants. La façon dont le joueur découvre la piste vers cette source reste à définir.
+
+
+## Arrivée au village — précision de l’utilisateur
+
+> « une fois arrives dans le villages il ne trouves pas meme une mouches touts le mondes et ont disparues et les bete sont contamine »
+
+À son arrivée, le chevalier ne trouve même pas une mouche; tout le monde a disparu et les bêtes sont contaminées. Le moment où les habitants lui ont signalé l’infection, avant de disparaître, reste à clarifier.
+
+
+## Chronologie du signalement — précision de l’utilisateur
+
+Les habitants ont signalé l’infection au chevalier vingt jours avant son arrivée au village. À son arrivée, le village est désert, comme décrit plus haut. Le moyen utilisé pour transmettre le signalement n’a pas été précisé.
+
+
+## Départ de la carte — accès aux bois
+
+Le joueur doit d’abord explorer le village; les bois ne sont pas accessibles dès l’arrivée. Le passage vers les bois s’ouvre uniquement après la défaite de toutes les bêtes présentes dans le village et sur la place.
+
+
+## Annexe — mises à jour confirmées d’après le PDF fourni
+
+Cette annexe conserve les nouvelles précisions sans supprimer les notes antérieures. Elle complète le récit, les règles et le gameplay de la première partie/bêta.
+
+### Déroulement et détails narratifs ajoutés
+
+- Le chevalier commence sur la place centrale du village. À son arrivée, le village est désert et les bêtes sont contaminées; sa première sensation est celle de l’impureté.
+- Il observe des traces de sang et des maisons ouvertes. Les traces l’orientent vers les bois. Le passage s’ouvre après que toutes les bêtes présentes dans le village et sur la place ont été vaincues.
+- Les bêtes contaminées attaquent par soif de sang. Les signes visibles retenus sont des yeux complètement noirs, des veines complètement noires et une agressivité anormale. Le chevalier affronte les bêtes nécessaires et suit les traces jusqu’à la vieille église.
+- Dans l’église, les traces de sang continuent à l’intérieur et un grand trou dans le sol mène aux catacombes. Le chevalier y ressent d’abord une forte odeur d’impureté.
+- Les créatures ressemblant à des enfants craignent la flamme de l’épée, mais attaquent tout de même. Elles sont agiles, rapides et plus réfléchies/intelligentes que les autres bêtes, tout en restant clairement monstrueuses.
+- Dans la salle finale, le chevalier n’a pas le temps de reconnaître les villageois; une présence plus importante se trouve au milieu d’un bassin de sang. Le prêtre porte une robe blanche tachée de sang, a les yeux rouges, des dents pointues et un sourire sadique, et dégage la même odeur nauséabonde que les créatures. Le chevalier a peur, le cœur serré, et manque d’étouffer sous l’impureté du prêtre.
+- Le prêtre attaque le premier avec de longues griffes très rapides. Le combat doit pouvoir durer aussi longtemps que le joueur réussit à bloquer; le prêtre continue d’attaquer et de parler. Un blocage raté projette fortement le chevalier, puis le prêtre attend qu’il se relève. Le joueur peut attaquer ou rester défensif, mais ses attaques infligent très peu de dégâts au prêtre.
+- La barre de vie du boss est visible. À chaque coup porté par le chevalier, une chance de 1 % s’applique de retirer un quart de la barre de vie du prêtre; si cela arrive, le prêtre devient plus agressif et la défaite du chevalier devient inévitable.
+- À la fin, le prêtre attrape le chevalier; ils échangent quelques paroles, puis le prêtre le mord et le laisse pour mort. Le réveil dix ans plus tard met fin immédiatement à la bêta, sans rendre le contrôle au joueur.
+
+### Système d’impureté
+
+- Le chevalier possède un odorat exceptionnel qui lui permet de sentir le mal ou l’impureté. L’impureté est une mécanique réelle de la première partie : elle affecte progressivement le chevalier à proximité d’ennemis impurs.
+- Plus il s’approche d’une source, plus l’environnement et son ressenti deviennent lourds et oppressants. L’intensité dépend du type d’ennemi et du nombre de créatures présentes. Un combat prolongé contre un ennemi impur rend son contrôle plus difficile, sans que l’effet devienne excessivement frustrant.
+- Après l’élimination de tous les ennemis proches, cinq secondes doivent s’écouler avant que la pause et la prière soient accessibles. Pendant ce délai, la pause est inaccessible, mais le chevalier peut se déplacer librement. Une fois le délai écoulé, le joueur peut prier n’importe où si les conditions de combat sont remplies.
+- Pour prier, le chevalier plante son épée dans le sol et s’agenouille sur un genou; dans l’obscurité, la flamme reste allumée. La prière réduit l’impureté, ce qui se manifeste surtout par les changements physiques et comportementaux du personnage plutôt que par une jauge dédiée.
+- Selon le lieu, l’impureté peut ne pas disparaître complètement et peut remonter lentement après la prière. La présence d’un monstre ou d’un boss peut produire un petit effet initial, puis faire monter l’impureté plus vite pendant la rencontre. Les changements physiques sont progressifs; à un niveau très élevé, les actions sont assez perturbées pour empêcher un contrôle normal.
+- Pendant la première partie, le chevalier ne ressent pas de soif de sang vampirique : ces effets viennent de l’impureté liée à son état de chevalier et à son combat contre des créatures impures. Face au prêtre, l’impureté est écrasante et le chevalier manque presque de perdre le contrôle. Il peut prier plusieurs fois pendant que le prêtre joue avec lui; cette situation est distincte de la prière de purification ordinaire après un combat.
+
+### Combat et commandes mobiles — première partie
+
+- Le jeu est conçu pour mobile, orienté action et avec une sensation de combat évoquant Hades, sans devenir une scène cinématique. La caméra est fixe, en 3D isométrique vue du dessus.
+- Le déplacement se fait avec un joystick virtuel à gauche. Les attaques et l’esquive sont déclenchées par des gestes du doigt. Le timing compte pour les défenses, les réactions et les esquives.
+- Orientation mobile confirmée : paysage (horizontal).
+- Le chevalier reste davantage sur la défensive et cherche à comprendre ses adversaires. Les ennemis contaminés peuvent avoir des comportements différents; les humains contaminés ont des niveaux d’intelligence et des patterns différents tout en restant assoiffés de sang. Chaque boss possède son propre comportement et ses propres patterns.
+- La première partie n’a pas de progression de statistiques, de niveaux, d’améliorations ni d’arbre de compétences.
+
+### Vie, mort et réapparition — première partie
+
+- Le chevalier possède une barre de vie visible. Les petits pots cassables restaurent de la vie. Après un combat, la vie peut aussi se régénérer progressivement; la régénération commence après cinq secondes sans subir de dégâts et sa vitesse est décrite comme normale.
+- À sa mort, le chevalier réapparaît directement à quelques mètres du lieu de sa mort, sans écran de mort, avec sa barre de vie pleine et une courte animation de récupération. Les ennemis déjà vaincus restent morts et les pots déjà cassés le restent après la réapparition.
+
+### Mise à jour du statut des anciennes formulations
+
+- La préférence antérieure pour une illustration dessinée du portrait est remplacée par le choix confirmé déjà consigné plus haut : le modèle 3D du chevalier servira aussi pour le portrait. L’utilisateur a choisi une armure complète; les couleurs, détails, visage/casque et le style visuel général restent à décider avant toute production.
+- L’accès aux bois est précisé : les traces de sang conduisent vers eux, mais le passage reste fermé jusqu’à ce que toutes les bêtes présentes dans le village et sur la place aient été vaincues. Le village compte 25 bêtes au total, réparties dans le village et sur la place, apparaissant progressivement au fil de l’exploration et majoritairement par groupes de quatre. Le premier groupe apparaît au début de l’exploration dans une rue voisine de la place; chaque nouveau groupe apparaît après la défaite du groupe précédent.
+- Les éléments de cette annexe n’autorisent pas à reprendre l’implémentation ni la génération d’assets. Les détails de la deuxième partie restent reportés.
+
+
+## Objectifs de réalisation — première partie / bêta
+
+Les critères ci-dessous décrivent la bêta à construire à partir des choix consignés. Ils ne remplacent pas les notes de conception précédentes; les choix visuels non précisés et la correspondance exacte des gestes restent à établir sans supposition.
+
+- [ ] **Démarrage et exploration** : la bêta commence sur la place centrale d’un village désert; le chevalier ressent l’impureté, observe les maisons ouvertes et les traces de sang, explore d’abord le village, puis suit les traces vers les bois, la vieille église et les catacombes. Le village compte 25 bêtes, réparties dans le village et sur la place et apparaissant progressivement, majoritairement par groupes de quatre. Le premier groupe apparaît au premier déplacement du chevalier, dans une rue voisine de la place; chaque groupe suivant apparaît après la défaite complète du précédent. Le passage village→bois reste fermé jusqu’à ce que toutes les bêtes du village et de la place aient été vaincues, y compris celles des vagues non encore apparues; il s’ouvre ensuite. Les zones sont reliées, certaines quêtes obligatoires permettent de continuer, et le joueur peut revenir dans les zones déjà visitées.
+- [ ] **Caméra et commandes mobiles** : jeu solo hors ligne en français, vue 3D isométrique fixe du dessus et orientation mobile paysage. Le déplacement se fait au joystick virtuel gauche; les attaques et esquives sont déclenchées par des gestes du doigt. Le timing est important pour les défenses, réactions et esquives. Le type exact de geste utilisé pour chaque action n’est pas ajouté sans choix de l’utilisateur.
+- [ ] **Combats et ennemi** : le chevalier enquête et reste plutôt défensif. Les animaux contaminés sont assoiffés de sang; leurs signes observables incluent yeux noirs, veines noires et agressivité anormale. Les créatures ressemblant à des enfants craignent la flamme, mais attaquent; elles sont agiles, rapides et plus réfléchies/intelligentes que les autres bêtes. Chaque boss a son comportement et ses patterns propres.
+- [ ] **Impureté et prière** : l’impureté réelle affecte progressivement le chevalier selon la proximité, le type et le nombre d’ennemis, et la durée du combat; elle rend l’environnement oppressant et peut perturber le contrôle sans devenir excessivement frustrante. Il n’a pas de soif de sang vampirique pendant la première partie. Après la défaite de tous les ennemis proches, cinq secondes doivent s’écouler avant que pause et prière soient accessibles; le chevalier peut se déplacer pendant ce délai. La prière se fait en plantant l’épée dans le sol et en s’agenouillant; elle réduit l’impureté, surtout montrée par des changements physiques et comportementaux, et peut être incomplète ou temporaire selon le lieu.
+- [ ] **Vie et réapparition** : une barre de vie visible est affichée; les petits pots cassables rendent de la vie. La régénération commence après cinq secondes sans dégâts et sa vitesse est normale. À la mort, le chevalier réapparaît directement à quelques mètres avec sa barre de vie complète et une courte animation; les ennemis vaincus et les pots cassés restent tels quels.
+- [ ] **Prêtre et fin de bêta** : la barre de vie du prêtre est visible. Le combat peut durer tant que le joueur bloque; un blocage raté projette le chevalier, puis le prêtre attend son relèvement. Les attaques du chevalier infligent très peu de dégâts. À chaque coup porté par le chevalier, une chance de 1 % s’applique de retirer un quart de la barre du prêtre; si cela arrive, le prêtre devient plus agressif et la défaite du chevalier est inévitable. Le prêtre attrape, mord et laisse le chevalier pour mort. Après le réveil dix ans plus tard, la bêta se termine sans rendre le contrôle.
+- [ ] **Dialogues d’enquête** : le chevalier prend des notes que le joueur peut lire sous forme de dialogue écrit, sans voix, avec un portrait du personnage parlant; le modèle 3D du chevalier doit aussi servir à son portrait. L’apparence du modèle n’est pas encore définie et aucune génération d’asset n’est lancée avant cette discussion.
+- [ ] **Limite de progression** : la première partie ne contient ni progression de statistiques, ni niveaux, ni améliorations, ni arbre de compétences. Les choix de la deuxième partie après le réveil restent reportés.
+
+## État du squelette jouable — 27 novembre 2026
+
+Les éléments ci-dessous sont présents dans le blockout actuel; ils ne signifient pas que les critères complets de la bêta sont achevés ni qu’une acceptation en jeu sur appareil a été réalisée.
+
+- La scène de départ est le village; le village, les bois, l’église et les catacombes ont des espaces 3D temporaires, des limites, des obstacles, des seuils réversibles et un ordre de zones reliées. Les traces et les emplacements d’ennemis/pots sont des repères provisoires.
+- Le passage village→bois reste bloqué tant que l’une des 25 bêtes du village et de la place n’a pas été vaincue, y compris les bêtes des vagues pas encore apparues; il s’ouvre après la défaite de la dernière. Les bêtes apparaissent progressivement pendant l’exploration et majoritairement par groupes de quatre. Le premier groupe apparaît au premier déplacement du chevalier, dans une rue voisine de la place; chaque groupe suivant apparaît après la défaite complète du précédent. Répartition provisoire pour totaliser 25 : cinq groupes de quatre puis un dernier groupe de cinq.
+- Le jeu raccorde le joystick virtuel, le tap→attaque hors fenêtre ennemie, le tap→tentative de parade pendant l’attaque, et le swipe directionnel→esquive. La parade dépend de la fenêtre temporelle; les contrôles clavier hérités restent également disponibles pour le prototype.
+- Les ennemis provisoires utilisent une machine à états télégraphie/attaque/récupération; les coups reçus et les ennemis vaincus persistent après réapparition. Les pots restaurent de la vie et restent cassés; la vie est visible, régénérée après cinq secondes sans dégâts, et revient complète à la réapparition sans écran de mort.
+- L’impureté est calculée à partir de la proximité, du type et du nombre de menaces ainsi que du combat actif; le tuning numérique temporaire est regroupé dans `src/game/beta-tuning.ts`. La pause et la prière ordinaires deviennent disponibles après cinq secondes sans ennemi proche, tout en laissant le déplacement possible pendant l’attente. La prière pendant le combat du prêtre est distincte.
+- Le prêtre a une barre visible, inflige des dégâts et projette le chevalier après une parade ratée. Chaque attaque reçue par le prêtre applique le tirage de 1 %; le coup chanceux retire un quart de la barre, déclenche l’agressivité renforcée et mène à la défaite imposée. La fin de blockout affiche le réveil dix ans plus tard sans rendre le contrôle.
+
+Ces choix de réglage restent provisoires. Aucun modèle final, portrait final, dialogue complet, note lisible après combat, comportement de peur de la flamme, pattern final, cinématique ni effet audio définitif n’a été produit; ces exigences demeurent ouvertes ci-dessus. Les visuels actuels sont des volumes Three.js temporaires, conformément à la demande de reporter les graphismes définitifs.
+
+## Implémentation technique — gestes tactiles et combat raccordé
+
+- Le reconnaisseur détecte des propositions `tap` et `swipe` à huit directions avec déplacement, distance et horodatage de relâchement.
+- Les contacts démarrant à gauche (zone actuelle du joystick), hors du canvas, sur un élément interactif ou avec plusieurs doigts sont ignorés ou annulés. Les contacts interrompus, les micro-mouvements, les retours proches du point de départ et les gestes trop longs ne produisent pas de proposition.
+- Mapping provisoire approuvé par l’utilisateur : un tap hors d’une attaque ennemie produit `attack`; un tap pendant l’attaque produit une tentative `parry`; un swipe produit `dodge` avec sa direction.
+- La fenêtre ennemie est publiée via `cendreval:incoming-attack-window`; les commandes sont émises via `cendreval:combat-action`. Les deux horodatages utilisent `performance.now()`. L’expiration d’une attaque sans défense est appliquée même si une étape franchit aussi la récupération.
+- Le passage village→bois est bloqué à la fois dans l’invite d’interaction et juste avant le changement de zone tant qu’une des 25 bêtes reste à vaincre, y compris celles des vagues pas encore apparues. Le verrou est fonctionnel; aucune apparence définitive de porte ou d’obstacle n’a été choisie.
+- Les tests vérifient le déclenchement de la première vague au premier déplacement, l’enchaînement après la défaite complète d’un groupe, la persistance de la progression après réapparition et le verrou jusqu’à la défaite de la dernière bête.
+- La machine de combat pure, le catalogue des zones, les règles de vie/impureté/prière/prêtre, le blockout et les réglages temporaires ont des tests Vitest. À la vérification du 27 novembre 2026, `pnpm typecheck`, `pnpm test` (95 tests) et `pnpm build` réussissent; `git diff --check` réussit aussi. Le serveur Preview retourne HTTP 200. Le script `pnpm smoke` du starter utilise encore des sélecteurs/scènes d’un autre jeu et n’a pas été exécuté comme preuve pour Cendreval.
+- Ces validations techniques ne remplacent pas les critères de bêta encore ouverts ni l’acceptation tactile sur un appareil réel.
+- Diagnostic du 26 novembre 2026 : un coup ordinaire au prêtre faisait passer sa vie interne de 100 à 99,8 points de pourcentage, mais l’étiquette arrondie à l’entier affichait encore « 100 % ». L’affichage et sa valeur ARIA exposent maintenant une décimale; le réglage provisoire de dégâts ordinaires reste inchangé. Les événements `attack` et `tap` émis dans la page utilisaient le même `performance.now()` avec environ 0,3 à 1,1 ms d’écart; les retards plus grands observés auparavant provenaient de l’injection tactile CDP et non du routage en production. Aucun ajustement artificiel de timing n’a donc été appliqué. La branche chanceuse a été vérifiée avec un tirage déterministe de test à 0,005; ce n’est pas une observation aléatoire du 1 %.

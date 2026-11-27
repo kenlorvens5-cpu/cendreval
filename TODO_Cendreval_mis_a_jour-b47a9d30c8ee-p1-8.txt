@@ -1,0 +1,279 @@
+Notes de conception — Cendreval
+Ce document conserve les éléments racontés et les choix confirmés par l’utilisateur. Les
+questions encore ouvertes ne doivent pas être comblées par des suppositions.
+Histoire de la première partie — bêta
+Enquête au village
+Le jeu se déroule dans un monde médiéval, dans un petit village. Le protagoniste est un
+jeune homme de 23 ans, chevalier, envoyé enquêter sur la mort mystérieuse des animaux
+du village où il a grandi. Sur place, il constate que les animaux sont vidés de leur sang et se
+comportent comme des possédés, attaquant ce qui s’approche.
+Bois sombres et église
+Le chevalier décide de parcourir les bois sombres environnants afin de trouver l’origine de
+la corruption animale. Ces bois sont dépourvus de soleil; les animaux infectés s’y
+réfugient comme s’ils se cachaient du soleil. Il y rencontre parfois des gens qu’il
+connaissait, tous devenus des bêtes qui cherchent à le mordre pour boire son sang. En
+s’enfonçant dans les bois, il découvre une vieille église.
+Passage secret et catacombes
+Une fois dans l’église, il découvre un passage secret qui mène à une catacombe sous
+l’église. Il y voit des symboles anciens qui ne sont jamais apparus dans les manuscrits de
+l’église. Il rencontre des créatures ressemblant à des enfants, qui ont peur de la lumière
+émanant de son épée enflammée, utilisée comme lampe torche.
+Au bout de la catacombe, il arrive dans une grande salle où se trouvent les corps des
+habitants disparus, vidés de leur sang. Au milieu se tient un prêtre à l’apparence humaine.
+Il dégage la même odeur nauséabonde que les autres créatures, a les yeux rouge sang et
+des dents pointues comparées à celles des vampires.
+Combat, morsure et fin de la bêta
+Un combat féroce éclate entre le chevalier et le prêtre vampire, au milieu des corps
+exsangues. Le chevalier découvre que seule l’apparence du prêtre est humaine. Le joueur
+doit perdre le combat; une fois vaincu, le chevalier est mordu. Le prêtre le laisse pour mort.
+Le chevalier se réveille dix ans plus tard. L’utilisateur a confirmé que ce réveil fait partie de
+la fin de la première partie et de la bêta; celle-ci s’arrête sur une scène de réveil, sans
+rendre le contrôle au joueur à ce moment-là. La discussion de la deuxième partie est
+reportée.
+Règles de l’univers et du protagoniste
+L’épée est l’arme principale du chevalier et lui a été remise lorsqu’il est devenu
+chevalier. L’épée de chaque chevalier porte une flamme lorsqu’elle est dégainée dans
+l’obscurité. Elle a été bénie par le dieu Soleil. Cette flamme purifie l’âme des personnes
+mordues par les vampires et constitue, selon l’utilisateur, la seule chose pouvant les tuer.
+Les personnes mordues deviennent des bêtes assoiffées de sang, sans morale ni
+distinction; elles se déforment et prennent une apparence plus démoniaque.
+Le chevalier reçoit mieux les gènes vampiriques que les autres. Il n’a pas peur du soleil,
+arrive à contenir sa soif et, surtout, reste humain malgré les changements apportés par les
+gènes vampiriques. Capacités citées : vitesse, force, visions nocturnes, manipulation du
+sang, et d’autres encore à préciser. Le moment et les détails de la découverte de ces
+pouvoirs restent à clarifier; l’utilisateur a indiqué que leur évolution plus poussée suit le
+réveil après dix ans.
+Gameplay confirmé ou évoqué pour la bêta
+L’utilisateur imagine une exploration libre et simple : on rencontre des monstres et on les
+tue; plus on s’enfonce dans les bois, plus l’atmosphère change; de petits pots cassables
+rendent de la vie.
+Le chevalier est ici un enquêteur qui analyse ses adversaires et reste davantage sur la
+défensive. Le joueur doit ressentir cette attitude; l’utilisateur ne demande pas une action
+distincte d’analyse à déclencher. Le ressenti souhaité est une légère confusion et une
+incompréhension de la situation.
+Les pistes retenues par l’utilisateur pour exprimer ce mystère sont : mouvements étranges
+des bêtes, attaques qui restent lisibles, réactions mystérieuses des bêtes à la flamme de
+l’épée, et observations du chevalier après les combats.
+Après les combats, le chevalier prend des notes et le joueur le voit les écrire. Le joueur peut
+lire leur contenu grâce aux dialogues. Les dialogues sont uniquement en texte, sans voix,
+afin de ne pas augmenter le travail à réaliser. Ils apparaissent comme des sous-titres,
+accompagnés à côté de l’image du personnage qui parle. Cette image est un portrait du
+personnage, sous forme d’illustration dessinée.
+Évolution du combat évoquée par l’utilisateur
+Avant le réveil dix ans plus tard, les combats sont décrits comme « bourrains »; le chevalier
+enquêteur y est toutefois davantage sur la défensive et analyse ses adversaires. Le sens
+précis de « bourrains » et les actions du joueur pendant ces combats restent à clarifier.
+Après le réveil, les combats deviennent plus rapides, davantage concentrés sur l’attaque,
+avec des patterns à suivre; les niveaux de combat diffèrent selon le type d’ennemi. Ces
+détails de l’après-réveil sont conservés pour une discussion ultérieure, puisque la
+deuxième partie est reportée.
+Préférences générales déjà exprimées
+ • Genre et ambiance : dark fantasy, avec Blasphemous comme référence d’ambiance et
+   Hades comme référence roguelike. Il s’agit de références de genre seulement;
+   l’univers, les personnages, le récit, les visuels, les cartes, les noms et les musiques
+   doivent rester originaux.
+ • Caméra choisie : 3D isométrique, vue du dessus.
+ • Jeu solo hors ligne.
+ • Langue souhaitée : français.
+ • La première partie servira de bêta.
+ • L’utilisateur veut raconter l’histoire lui-même et préciser ses choix de gameplay et
+   de graphismes.
+Méthode de travail demandée par l’utilisateur
+Toujours poser des questions et attendre les réponses avant de décider du gameplay, des
+graphismes ou des autres éléments. Avancer une question à la fois, ne pas inventer de
+détails et garder les réponses pour la suite. L’utilisateur a demandé à être aidé par des
+exemples lorsqu’il en a besoin.
+Aucune nouvelle implémentation ni génération d’assets ne reprend avant d’avoir
+discuté avec l’utilisateur de ce qu’il veut. La demande antérieure d’un modèle pour le
+personnage est reportée, en attendant ses choix et son feu vert.
+Blueprint et points encore ouverts
+Le Blueprint initial est approuvé à la révision 2; il prévoit des assets 3D en mode Qualité et
+le rigging/animation des personnages qui en ont besoin. Ces paramètres ne constituent pas
+une autorisation à reprendre les travaux après la demande d’arrêt de l’utilisateur.
+À préciser avec l’utilisateur avant toute réalisation : le sens de « bourrains », les actions de
+combat durant la bêta, le style graphique exact des portraits dessinés et du monde, le détail
+des ennemis et de leurs comportements, la présentation exacte des dialogues, ainsi que les
+capacités vampiriques non encore décrites.
+Modèle 3D et portrait du chevalier — choix confirmé
+L’utilisateur confirme qu’il veut un modèle 3D du chevalier et que ce modèle servira
+aussi pour son portrait de dialogue. Ce choix remplace la préférence précédente pour une
+illustration dessinée. Ne pas lancer la génération du modèle avant d’avoir défini son
+apparence avec l’utilisateur et obtenu son feu vert pour la production.
+Structure de la carte — premier choix confirmé
+L’utilisateur préfère plusieurs zones reliées entre elles plutôt qu’une seule grande carte
+continue. Les lieux déjà présents dans son récit sont le village, les bois sombres, la vieille
+église et les catacombes. La manière précise de les relier reste à définir avec lui.
+Retours entre zones et progression par quêtes —
+précision de l’utilisateur
+Le joueur peut revenir dans les zones déjà visitées. À certains moments de l’histoire, il doit
+accomplir une quête pour pouvoir continuer. Les quêtes obligatoires et les points de
+blocage ne sont pas encore définis.
+Première quête obligatoire de la bêta
+L’utilisateur précise que la quête consiste à trouver la source de l’infection signalée par
+les habitants. La façon dont le joueur découvre la piste vers cette source reste à définir.
+Arrivée au village — précision de l’utilisateur
+  « une fois arrives dans le villages il ne trouves pas meme une mouches touts le mondes et
+  ont disparues et les bete sont contamine »
+À son arrivée, le chevalier ne trouve même pas une mouche; tout le monde a disparu et les
+bêtes sont contaminées. Le moment où les habitants lui ont signalé l’infection, avant de
+disparaître, reste à clarifier.
+Chronologie du signalement — précision de l’utilisateur
+Les habitants ont signalé l’infection au chevalier vingt jours avant son arrivée au village. À
+son arrivée, le village est désert, comme décrit plus haut. Le moyen utilisé pour transmettre
+le signalement n’a pas été précisé.
+Départ de la carte — accès aux bois
+L’utilisateur choisit que le joueur doit d’abord explorer le village; les bois ne sont pas
+accessibles dès l’arrivée. Le déclencheur précis qui ouvre ou révèle l’accès aux bois reste
+à définir.
+       CENDREVAL — MISES À JOUR CONFIRMÉES
+Annexe ajoutée au document TODO.pdf — le contenu original est conservé sans modification.
+
+
+
+1. Corrections et précisions de l’histoire de la partie 1
+• Le chevalier commence la partie 1 sur la place centrale du village.
+
+• À son arrivée, le village est désert : personne n’est présent et les bêtes sont contaminées.
+
+• La première chose que le chevalier ressent est l’impureté.
+
+• Il observe des traces de sang et des maisons ouvertes. Les traces de sang le conduisent vers les bois.
+
+• Contrairement à la formulation précédente du document, le joueur peut entrer dans les bois après l’exploration du
+village ; l’accès aux bois n’est donc plus considéré comme bloqué au départ.
+
+• Le chevalier rencontre des animaux contaminés. Ils attaquent par soif de sang, tandis que le chevalier reste
+principalement défensif pour comprendre la situation.
+
+• Signes observables chez les bêtes : yeux complètement noirs, agressivité anormale et veines complètement noires.
+
+• Le chevalier suit les traces de sang, affronte les bêtes nécessaires et atteint la vieille église.
+
+• Dans l’église, les traces de sang continuent à l’intérieur. Un grand trou dans le sol mène aux catacombes.
+
+• Dans les catacombes, la première sensation du chevalier est une forte odeur d’impureté.
+
+• Les créatures ressemblant à des enfants sont confirmées : elles craignent la flamme de l’épée mais attaquent malgré
+tout. Elles sont agiles, rapides et plus réfléchies/intelligentes que les autres bêtes, tout en restant clairement
+monstrueuses.
+
+• Dans la grande salle finale, le chevalier n’a pas le temps de reconnaître les villageois : une présence plus importante
+se trouve au milieu d’un bassin de sang.
+
+• Le prêtre porte une robe blanche tachée de sang, possède des yeux rouges, des dents pointues et un sourire
+sadique. Il dégage la même odeur nauséabonde que les créatures.
+
+• Le chevalier ressent de la peur : son cœur se serre et l’impureté dégagée par le prêtre manque de l’étouffer.
+
+• Le prêtre attaque en premier avec des griffes très rapides et longues.
+
+• Le combat est conçu pour durer aussi longtemps que le joueur arrive à bloquer. Le prêtre continue d’attaquer et de
+parler au chevalier.
+
+• Si le joueur rate un blocage, le chevalier est fortement projeté. Le prêtre attend qu’il se relève avant de poursuivre.
+
+• Le joueur peut attaquer ou rester défensif. Les attaques du chevalier infligent très peu de dégâts au prêtre.
+
+• Les boss possèdent une barre de vie visible. La barre de vie du prêtre est présente pendant le combat.
+
+• La chance de faire perdre au prêtre un quart de sa barre de vie est de 1 %. Si cela arrive, le prêtre devient plus
+agressif et le joueur ne peut plus faire autre chose que perdre le combat.
+
+• À la fin, le prêtre attrape le chevalier. Un échange de paroles a lieu, puis le prêtre le mord et le laisse pour mort.
+
+• Le chevalier se réveille dix ans plus tard. La partie 1/bêta se termine immédiatement après ce réveil, sans rendre le
+contrôle au joueur.
+
+2. Système d’impureté — précisions confirmées
+• Le chevalier possède un sens exceptionnel de l’odorat et peut sentir le mal/l’impureté.
+
+• L’impureté est une mécanique réelle de la partie 1 : elle affecte progressivement le chevalier lorsqu’il se trouve près
+d’ennemis impurs.
+
+• Plus il s’approche d’une source d’impureté, plus l’environnement et le ressenti deviennent lourds et oppressants.
+
+• L’intensité dépend du type d’ennemi et du nombre de créatures présentes.
+• Plus le chevalier combat longtemps un ennemi impur, plus son contrôle devient difficile, mais l’effet ne doit pas
+devenir excessivement frustrant.
+
+• Après avoir éliminé tous les ennemis proches, un délai de 5 secondes est nécessaire avant que la pause et la prière
+soient accessibles.
+
+• Pendant ces 5 secondes, la pause reste inaccessible et le chevalier peut continuer à se déplacer librement.
+
+• Après ce délai, le joueur peut prier n’importe où si les conditions de combat sont remplies.
+
+• La prière : le chevalier plante son épée dans le sol, s’agenouille sur un genou et prie. Dans l’obscurité, la flamme de
+l’épée reste allumée lorsqu’elle est plantée.
+
+• La prière réduit l’impureté. La réduction est montrée principalement par les changements physiques et
+comportementaux du personnage, plutôt que par une barre dédiée.
+
+• Selon le lieu, l’impureté peut ne jamais être complètement réduite et peut remonter lentement après la prière.
+
+• La présence d’un monstre ou d’un boss peut donner un petit effet initial puis faire monter l’impureté plus rapidement
+pendant la rencontre.
+
+• Les changements physiques sont progressifs. À un niveau très élevé, les actions du chevalier deviennent
+suffisamment perturbées pour qu’il ne soit plus contrôlable normalement.
+
+• Important pour la partie 1 : le chevalier n’a pas de soif de sang vampirique. Les effets ressentis ici proviennent de
+l’impureté réelle liée à son état de chevalier et à son combat contre des créatures impures.
+
+• Face au prêtre, l’impureté est beaucoup trop forte pour le chevalier à ce stade. Il manque presque de perdre le
+contrôle.
+
+• Pendant le combat contre le prêtre, le chevalier peut prier à plusieurs reprises tandis que le prêtre joue avec lui. Cette
+situation est distincte de la prière de purification utilisée après les combats ordinaires.
+
+3. Combat et commandes mobiles — partie 1
+• Le jeu est conçu pour mobile et doit rester orienté action, avec une sensation proche d’un jeu comme Hades, sans
+devenir une scène cinématique.
+
+• La caméra est fixe en vue isométrique 3D, du dessus.
+
+• Le déplacement se fait avec un joystick virtuel situé à gauche.
+
+• Les attaques sont déclenchées par des gestes du doigt.
+
+• L’esquive est déclenchée par un geste du doigt.
+
+• Le timing est important pour les défenses, réactions et esquives.
+
+• Le chevalier de la partie 1 reste davantage défensif et cherche à comprendre ses adversaires.
+
+• Les ennemis contaminés peuvent avoir des comportements différents. Les humains contaminés ont des niveaux
+d’intelligence et des patterns différents tout en restant assoiffés de sang.
+
+• Chaque boss possède un comportement et des patterns qui lui sont propres.
+
+• La partie 1 ne possède pas de système de progression de statistiques, de niveaux, d’améliorations ou d’arbre de
+compétences.
+
+4. Système de vie, mort et réapparition — partie 1
+• Le chevalier possède une barre de vie visible, dans l’esprit de God of War.
+
+• Les petits pots cassables permettent de récupérer de la vie.
+
+• Après un combat, la vie peut aussi se régénérer progressivement.
+
+• La régénération commence après 5 secondes sans subir de dégâts.
+
+• La vitesse de régénération est normale.
+
+• Lorsque le chevalier meurt, il réapparaît à quelques mètres de l’endroit où il est mort.
+• La réapparition est directe, sans écran de mort.
+
+• À la réapparition, la barre de vie est complète.
+
+• Une petite animation de récupération est prévue lors de la réapparition.
+
+• Les ennemis déjà vaincus restent morts après la réapparition.
+
+• Les pots déjà cassés restent cassés après la réapparition.
+
+5. Principe de conservation du document
+Les pages et le contenu du TODO.pdf d’origine sont conservés tels quels. Les éléments ci-dessus sont ajoutés comme
+une annexe de mises à jour confirmées afin de ne pas modifier ou supprimer les décisions déjà présentes dans le
+document original.
+

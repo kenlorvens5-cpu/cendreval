@@ -1,0 +1,257 @@
+# Terminal Full Output
+# Terminal: default
+# Command: pnpm run typecheck
+# PID: 15589
+# Timestamp: 2026-11-25_15-50-07.488256
+# Original Length: 22273 characters
+# ----------------------------------------
+
+[32mubuntu@sandbox:~/cendreval$ [0mpnpm run typecheck
+> cendreval@0.1.0 typecheck /home/ubuntu/cendreval
+> tsc --noEmit
+[96msrc/game/actors.ts[0m:[93m2[0m:[93m10[0m - [91merror[0m[90m TS2305: [0mModule '"three/examples/jsm/utils/SkeletonUtils.js"' has no exported member 'SkeletonUtils'.
+[7m2[0m import { SkeletonUtils } from 'three/examples/jsm/utils/SkeletonUtils.js'
+[7m [0m [91m         ~~~~~~~~~~~~~
+[0m[96msrc/game/arena.ts[0m:[93m12[0m:[93m7[0m - [91merror[0m[90m TS6133: [0m'TILE_GLOW' is declared but its value is never read.
+[7m12[0m const TILE_GLOW = ['#6d3829', '#34394c', '#64432b', '#77603d']
+[7m  [0m [91m      ~~~~~~~~~
+[0m[96msrc/game/game.ts[0m:[93m4[0m:[93m22[0m - [91merror[0m[90m TS6196: [0m'Sfx' is declared but never used.
+[7m4[0m import type { Audio, Sfx } from '../engine/audio'
+[7m [0m [91m                     ~~~
+[0m[96msrc/game/game.ts[0m:[93m60[0m:[93m11[0m - [91merror[0m[90m TS6133: [0m'playerModel' is declared but its value is never read.
+[7m60[0m   private playerModel?: GLTF
+[7m  [0m [91m          ~~~~~~~~~~~
+[0m[96msrc/game/game.ts[0m:[93m73[0m:[93m11[0m - [91merror[0m[90m TS6133: [0m'meta' is declared but its value is never read.
+[7m73[0m   private meta: MetaProgress = { ash: 0, edge: 0, vitality: 0, runs: 0, bestRoom: 0 }
+[7m  [0m [91m          ~~~~
+[0m[96msrc/game/game.ts[0m:[93m136[0m:[93m21[0m - [91merror[0m[90m TS2345: [0mArgument of type '"relic"' is not assignable to parameter of type 'Sfx'.
+[7m136[0m     this.audio.play('relic')
+[7m   [0m [91m                    ~~~~~~~
+[0m[96msrc/game/game.ts[0m:[93m141[0m:[93m46[0m - [91merror[0m[90m TS2345: [0mArgument of type '"attack"' is not assignable to parameter of type 'Action'.
+[7m141[0m     const attackPressed = this.input.consume('attack')
+[7m   [0m [91m                                             ~~~~~~~~
+[0m[96msrc/game/game.ts[0m:[93m189[0m:[93m38[0m - [91merror[0m[90m TS2345: [0mArgument of type 'OrthographicCamera' is not assignable to parameter of type 'PerspectiveCamera'.
+  Type 'OrthographicCamera' is missing the following properties from type 'PerspectiveCamera': isPerspectiveCamera, fov, focus, aspect, and 9 more.
+[7m189[0m     this.renderer.render(this.scene, this.camera)
+[7m   [0m [91m                                     ~~~~~~~~~~~
+[0m[96msrc/game/game.ts[0m:[93m216[0m:[93m21[0m - [91merror[0m[90m TS2345: [0mArgument of type '"attack"' is not assignable to parameter of type 'Boundary'.
+[7m216[0m     tuning.activate('attack')
+[7m   [0m [91m                    ~~~~~~~~
+[0m[96msrc/game/game.ts[0m:[93m218[0m:[93m21[0m - [91merror[0m[90m TS2345: [0mArgument of type '"attack"' is not assignable to parameter of type 'Sfx'.
+[7m218[0m     this.audio.play('attack')
+[7m   [0m [91m                    ~~~~~~~~
+[0m[96msrc/game/game.ts[0m:[93m237[0m:[93m23[0m - [91merror[0m[90m TS2345: [0mArgument of type '"hit"' is not assignable to parameter of type 'Sfx'.
+[7m237[0m       this.audio.play('hit')
+[7m   [0m [91m                      ~~~~~
+[0m[96msrc/game/game.ts[0m:[93m286[0m:[93m25[0m - [91merror[0m[90m TS2345: [0mArgument of type '"relic"' is not assignable to parameter of type 'Sfx'.
+[7m286[0m         this.audio.play('relic')
+[7m   [0m [91m                        ~~~~~~~
+[0m[96msrc/main.ts[0m:[93m33[0m:[93m16[0m - [91merror[0m[90m TS2345: [0mArgument of type 'boolean' is not assignable to parameter of type 'MetaProgress'.
+[7m33[0m     game.start(tutorial)
+[7m  [0m [91m               ~~~~~~~~
+[0m[96msrc/main.ts[0m:[93m91[0m:[93m5[0m - [91merror[0m[90m TS2353: [0mObject literal may only specify known properties, and 'popup' does not exist in type 'GameHooks'.
+[7m91[0m     popup: (text, at, kind) => ui.popup(text, at, kind),
+[7m  [0m [91m    ~~~~~
+[0m[96msrc/main.ts[0m:[93m91[0m:[93m13[0m - [91merror[0m[90m TS7006: [0mParameter 'text' implicitly has an 'any' type.
+[7m91[0m     popup: (text, at, kind) => ui.popup(text, at, kind),
+[7m  [0m [91m            ~~~~
+[0m[96msrc/main.ts[0m:[93m91[0m:[93m19[0m - [91merror[0m[90m TS7006: [0mParameter 'at' implicitly has an 'any' type.
+[7m91[0m     popup: (text, at, kind) => ui.popup(text, at, kind),
+[7m  [0m [91m                  ~~
+[0m[96msrc/main.ts[0m:[93m91[0m:[93m23[0m - [91merror[0m[90m TS7006: [0mParameter 'kind' implicitly has an 'any' type.
+[7m91[0m     popup: (text, at, kind) => ui.popup(text, at, kind),
+[7m  [0m [91m                      ~~~~
+[0m[96msrc/main.ts[0m:[93m93[0m:[93m11[0m - [91merror[0m[90m TS7006: [0mParameter 'hint' implicitly has an 'any' type.
+[7m93[0m     hint: hint => ui.hint(hint),
+[7m  [0m [91m          ~~~~
+[0m[96msrc/main.ts[0m:[93m120[0m:[93m77[0m - [91merror[0m[90m TS2339: [0mProperty 'compass' does not exist on type 'Game'.
+[7m120[0m       if (g.mode === 'playing' || g.mode === 'ended') ui.updateHud(g.run, g.compass())
+[7m   [0m [91m                                                                            ~~~~~~~
+[0m[96msrc/ui/ui.ts[0m:[93m6[0m:[93m15[0m - [91merror[0m[90m TS2305: [0mModule '"../game/game"' has no exported member 'Compass'.
+[7m6[0m import type { Compass, Hint } from '../game/game'
+[7m [0m [91m              ~~~~~~~
+[0m[96msrc/ui/ui.ts[0m:[93m6[0m:[93m24[0m - [91merror[0m[90m TS2305: [0mModule '"../game/game"' has no exported member 'Hint'.
+[7m6[0m import type { Compass, Hint } from '../game/game'
+[7m [0m [91m                       ~~~~
+[0m[96msrc/ui/ui.ts[0m:[93m7[0m:[93m23[0m - [91merror[0m[90m TS2305: [0mModule '"../game/rules"' has no exported member 'stars'.
+[7m7[0m import { formatClock, stars, type RunState } from '../game/rules'
+[7m [0m [91m                      ~~~~~
+[0m[96msrc/ui/ui.ts[0m:[93m116[0m:[93m30[0m - [91merror[0m[90m TS2339: [0mProperty 'collected' does not exist on type 'RunState'.
+[7m116[0m     this.set('cores', `${run.collected}<small>/${run.total}</small>`)
+[7m   [0m [91m                             ~~~~~~~~~
+[0m[96msrc/ui/ui.ts[0m:[93m116[0m:[93m54[0m - [91merror[0m[90m TS2339: [0mProperty 'total' does not exist on type 'RunState'.
+[7m116[0m     this.set('cores', `${run.collected}<small>/${run.total}</small>`)
+[7m   [0m [91m                                                     ~~~~~
+[0m[96msrc/ui/ui.ts[0m:[93m117[0m:[93m27[0m - [91merror[0m[90m TS2339: [0mProperty 'score' does not exist on type 'RunState'.
+[7m117[0m     this.set('score', run.score.toLocaleString(this.i18n.locale))
+[7m   [0m [91m                          ~~~~~
+[0m[96msrc/ui/ui.ts[0m:[93m118[0m:[93m39[0m - [91merror[0m[90m TS2339: [0mProperty 'timeLeft' does not exist on type 'RunState'.
+[7m118[0m     this.set('clock', formatClock(run.timeLeft))
+[7m   [0m [91m                                      ~~~~~~~~
+[0m[96msrc/ui/ui.ts[0m:[93m119[0m:[93m21[0m - [91merror[0m[90m TS2339: [0mProperty 'timeLeft' does not exist on type 'RunState'.
+[7m119[0m     const low = run.timeLeft <= CONFIG.drones.rageAt
+[7m   [0m [91m                    ~~~~~~~~
+[0m[96msrc/ui/ui.ts[0m:[93m129[0m:[93m104[0m - [91merror[0m[90m TS2339: [0mProperty 'lives' does not exist on type 'RunState'.
+[7m129[0m     for (const [i, cell] of this.qa('.hud-cell').entries()) cell.classList.toggle('is-empty', i >= run.lives)
+[7m   [0m [91m                                                                                                       ~~~~~
+[0m[96msrc/ui/ui.ts[0m:[93m132[0m:[93m45[0m - [91merror[0m[90m TS2339: [0mProperty 'combo' does not exist on type 'RunState'.
+[7m132[0m     combo.classList.toggle('is-active', run.combo > 1)
+[7m   [0m [91m                                            ~~~~~
+[0m[96msrc/ui/ui.ts[0m:[93m133[0m:[93m13[0m - [91merror[0m[90m TS2339: [0mProperty 'combo' does not exist on type 'RunState'.
+[7m133[0m     if (run.combo > 1) {
+[7m   [0m [91m            ~~~~~
+[0m[96msrc/ui/ui.ts[0m:[93m134[0m:[93m37[0m - [91merror[0m[90m TS2339: [0mProperty 'combo' does not exist on type 'RunState'.
+[7m134[0m       if (this.set('combo', `×${run.combo}`)) {
+[7m   [0m [91m                                    ~~~~~
+[0m[96msrc/ui/ui.ts[0m:[93m139[0m:[93m79[0m - [91merror[0m[90m TS2339: [0mProperty 'comboTimer' does not exist on type 'RunState'.
+[7m139[0m       this.q<HTMLElement>('.hud-combo-bar i').style.transform = `scaleX(${run.comboTimer / CONFIG.score.comboWindow})`
+[7m   [0m [91m                                                                              ~~~~~~~~~~
+[0m[96msrc/ui/ui.ts[0m:[93m204[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'loseReason' does not exist on type 'RunState'.
+[7m204[0m     const titleKey = won ? 'results.won' : run.loseReason === 'time' ? 'results.lost.time' : 'results.lost.lives'
+[7m   [0m [91m                                               ~~~~~~~~~~
+[0m[96msrc/ui/ui.ts[0m:[93m211[0m:[93m27[0m - [91merror[0m[90m TS2339: [0mProperty 'score' does not exist on type 'RunState'.
+[7m211[0m     const coreScore = run.score - run.timeBonus - run.lifeBonus
+[7m   [0m [91m                          ~~~~~
+[0m[96msrc/ui/ui.ts[0m:[93m211[0m:[93m39[0m - [91merror[0m[90m TS2339: [0mProperty 'timeBonus' does not exist on type 'RunState'.
+[7m211[0m     const coreScore = run.score - run.timeBonus - run.lifeBonus
+[7m   [0m [91m                                      ~~~~~~~~~
+[0m[96msrc/ui/ui.ts[0m:[93m211[0m:[93m55[0m - [91merror[0m[90m TS2339: [0mProperty 'lifeBonus' does not exist on type 'RunState'.
+[7m211[0m     const coreScore = run.score - run.timeBonus - run.lifeBonus
+[7m   [0m [91m                                                      ~~~~~~~~~
+[0m[96msrc/ui/ui.ts[0m:[93m213[0m:[93m45[0m - [91merror[0m[90m TS2339: [0mProperty 'collected' does not exist on type 'RunState'.
+[7m213[0m     this.q('.r-cores').textContent = `${run.collected} / ${run.total}`
+[7m   [0m [91m                                            ~~~~~~~~~
+[0m[96msrc/ui/ui.ts[0m:[93m213[0m:[93m64[0m - [91merror[0m[90m TS2339: [0mProperty 'total' does not exist on type 'RunState'.
+[7m213[0m     this.q('.r-cores').textContent = `${run.collected} / ${run.total}`
+[7m   [0m [91m                                                               ~~~~~
+[0m[96msrc/ui/ui.ts[0m:[93m216[0m:[93m55[0m - [91merror[0m[90m TS2339: [0mProperty 'timeBonus' does not exist on type 'RunState'.
+[7m216[0m     this.q('.r-time-bonus').textContent = `+${fmt(run.timeBonus)}`
+[7m   [0m [91m                                                      ~~~~~~~~~
+[0m[96msrc/ui/ui.ts[0m:[93m217[0m:[93m55[0m - [91merror[0m[90m TS2339: [0mProperty 'lifeBonus' does not exist on type 'RunState'.
+[7m217[0m     this.q('.r-life-bonus').textContent = `+${fmt(run.lifeBonus)}`
+[7m   [0m [91m                                                      ~~~~~~~~~
+[0m[96msrc/ui/ui.ts[0m:[93m218[0m:[93m46[0m - [91merror[0m[90m TS2339: [0mProperty 'score' does not exist on type 'RunState'.
+[7m218[0m     this.q('.r-total').textContent = fmt(run.score)
+[7m   [0m [91m                                             ~~~~~
+[0m[96msrc/ui/ui.ts[0m:[93m220[0m:[93m80[0m - [91merror[0m[90m TS2339: [0mProperty 'score' does not exist on type 'RunState'.
+[7m220[0m     this.q('.results-best').classList.toggle('is-active', !run.unranked && run.score > best && run.score > 0)
+[7m   [0m [91m                                                                               ~~~~~
+[0m[96msrc/ui/ui.ts[0m:[93m220[0m:[93m100[0m - [91merror[0m[90m TS2339: [0mProperty 'score' does not exist on type 'RunState'.
+[7m220[0m     this.q('.results-best').classList.toggle('is-active', !run.unranked && run.score > best && run.score > 0)
+[7m   [0m [91m                                                                                                   ~~~~~
+[0m[96msrc/ui/ui.ts[0m:[93m222[0m:[93m60[0m - [91merror[0m[90m TS2339: [0mProperty 'score' does not exist on type 'RunState'.
+[7m222[0m     form.classList.toggle('is-hidden', run.unranked || run.score <= 0 || insertScore(this.save.data.leaderboard, this.entry(run)).rank < 0)
+[7m   [0m [91m                                                           ~~~~~
+[0m[96msrc/ui/ui.ts[0m:[93m231[0m:[93m130[0m - [91merror[0m[90m TS2339: [0mProperty 'score' does not exist on type 'RunState'.
+[7m231[0m     return { name: this.q<HTMLInputElement>('.results-name')?.value.trim().slice(0, 16) || this.save.data.playerName, score: run.score, seconds: Math.round(run.elapsed), at: Date.now() }
+[7m   [0m [91m                                                                                                                                 ~~~~~
+[0m[96mtests/rules.test.ts[0m:[93m3[0m:[93m10[0m - [91merror[0m[90m TS2305: [0mModule '"../src/game/rules"' has no exported member 'collect'.
+[7m3[0m import { collect, createRun, damage, formatClock, stars, tick } from '../src/game/rules'
+[7m [0m [91m         ~~~~~~~
+[0m[96mtests/rules.test.ts[0m:[93m3[0m:[93m30[0m - [91merror[0m[90m TS2305: [0mModule '"../src/game/rules"' has no exported member 'damage'.
+[7m3[0m import { collect, createRun, damage, formatClock, stars, tick } from '../src/game/rules'
+[7m [0m [91m                             ~~~~~~
+[0m[96mtests/rules.test.ts[0m:[93m3[0m:[93m51[0m - [91merror[0m[90m TS2305: [0mModule '"../src/game/rules"' has no exported member 'stars'.
+[7m3[0m import { collect, createRun, damage, formatClock, stars, tick } from '../src/game/rules'
+[7m [0m [91m                                                  ~~~~~
+[0m[96mtests/rules.test.ts[0m:[93m7[0m:[93m23[0m - [91merror[0m[90m TS2345: [0mArgument of type 'number' is not assignable to parameter of type 'MetaProgress'.
+[7m7[0m     let s = createRun(10)
+[7m [0m [91m                      ~~
+[0m[96mtests/rules.test.ts[0m:[93m11[0m:[93m14[0m - [91merror[0m[90m TS2339: [0mProperty 'combo' does not exist on type 'RunState'.
+[7m11[0m     expect(s.combo).toBe(2)
+[7m  [0m [91m             ~~~~~
+[0m[96mtests/rules.test.ts[0m:[93m12[0m:[93m14[0m - [91merror[0m[90m TS2339: [0mProperty 'score' does not exist on type 'RunState'.
+[7m12[0m     expect(s.score).toBe(CONFIG.score.core * 3)
+[7m  [0m [91m             ~~~~~
+[0m[96mtests/rules.test.ts[0m:[93m14[0m:[93m14[0m - [91merror[0m[90m TS2339: [0mProperty 'combo' does not exist on type 'RunState'.
+[7m14[0m     expect(s.combo).toBe(0)
+[7m  [0m [91m             ~~~~~
+[0m[96mtests/rules.test.ts[0m:[93m20[0m:[93m23[0m - [91merror[0m[90m TS2345: [0mArgument of type 'number' is not assignable to parameter of type 'MetaProgress'.
+[7m20[0m     let s = createRun(20)
+[7m  [0m [91m                      ~~
+[0m[96mtests/rules.test.ts[0m:[93m22[0m:[93m14[0m - [91merror[0m[90m TS2339: [0mProperty 'combo' does not exist on type 'RunState'.
+[7m22[0m     expect(s.combo).toBe(CONFIG.score.comboMax)
+[7m  [0m [91m             ~~~~~
+[0m[96mtests/rules.test.ts[0m:[93m26[0m:[93m23[0m - [91merror[0m[90m TS2345: [0mArgument of type 'number' is not assignable to parameter of type 'MetaProgress'.
+[7m26[0m     let s = createRun(1)
+[7m  [0m [91m                      ~
+[0m[96mtests/rules.test.ts[0m:[93m30[0m:[93m14[0m - [91merror[0m[90m TS2339: [0mProperty 'timeBonus' does not exist on type 'RunState'.
+[7m30[0m     expect(s.timeBonus).toBe(Math.ceil(CONFIG.run.seconds - 10) * CONFIG.score.timeBonus)
+[7m  [0m [91m             ~~~~~~~~~
+[0m[96mtests/rules.test.ts[0m:[93m31[0m:[93m14[0m - [91merror[0m[90m TS2339: [0mProperty 'lifeBonus' does not exist on type 'RunState'.
+[7m31[0m     expect(s.lifeBonus).toBe(CONFIG.run.lives * CONFIG.score.lifeBonus)
+[7m  [0m [91m             ~~~~~~~~~
+[0m[96mtests/rules.test.ts[0m:[93m32[0m:[93m14[0m - [91merror[0m[90m TS2339: [0mProperty 'score' does not exist on type 'RunState'.
+[7m32[0m     expect(s.score).toBe(CONFIG.score.core + s.timeBonus + s.lifeBonus)
+[7m  [0m [91m             ~~~~~
+[0m[96mtests/rules.test.ts[0m:[93m32[0m:[93m48[0m - [91merror[0m[90m TS2339: [0mProperty 'timeBonus' does not exist on type 'RunState'.
+[7m32[0m     expect(s.score).toBe(CONFIG.score.core + s.timeBonus + s.lifeBonus)
+[7m  [0m [91m                                               ~~~~~~~~~
+[0m[96mtests/rules.test.ts[0m:[93m32[0m:[93m62[0m - [91merror[0m[90m TS2339: [0mProperty 'lifeBonus' does not exist on type 'RunState'.
+[7m32[0m     expect(s.score).toBe(CONFIG.score.core + s.timeBonus + s.lifeBonus)
+[7m  [0m [91m                                                             ~~~~~~~~~
+[0m[96mtests/rules.test.ts[0m:[93m36[0m:[93m23[0m - [91merror[0m[90m TS2345: [0mArgument of type 'number' is not assignable to parameter of type 'MetaProgress'.
+[7m36[0m     let s = createRun(5)
+[7m  [0m [91m                      ~
+[0m[96mtests/rules.test.ts[0m:[93m38[0m:[93m14[0m - [91merror[0m[90m TS2339: [0mProperty 'lives' does not exist on type 'RunState'.
+[7m38[0m     expect(s.lives).toBe(CONFIG.run.lives - 1)
+[7m  [0m [91m             ~~~~~
+[0m[96mtests/rules.test.ts[0m:[93m41[0m:[93m14[0m - [91merror[0m[90m TS2339: [0mProperty 'lives' does not exist on type 'RunState'.
+[7m41[0m     expect(s.lives).toBe(CONFIG.run.lives - 2)
+[7m  [0m [91m             ~~~~~
+[0m[96mtests/rules.test.ts[0m:[93m45[0m:[93m23[0m - [91merror[0m[90m TS2345: [0mArgument of type 'number' is not assignable to parameter of type 'MetaProgress'.
+[7m45[0m     let s = createRun(5)
+[7m  [0m [91m                      ~
+[0m[96mtests/rules.test.ts[0m:[93m48[0m:[93m14[0m - [91merror[0m[90m TS2339: [0mProperty 'loseReason' does not exist on type 'RunState'.
+[7m48[0m     expect(s.loseReason).toBe('lives')
+[7m  [0m [91m             ~~~~~~~~~~
+[0m[96mtests/rules.test.ts[0m:[93m49[0m:[93m30[0m - [91merror[0m[90m TS2345: [0mArgument of type 'number' is not assignable to parameter of type 'MetaProgress'.
+[7m49[0m     const t = tick(createRun(5), CONFIG.run.seconds)
+[7m  [0m [91m                             ~
+[0m[96mtests/rules.test.ts[0m:[93m51[0m:[93m14[0m - [91merror[0m[90m TS2339: [0mProperty 'loseReason' does not exist on type 'RunState'.
+[7m51[0m     expect(t.loseReason).toBe('time')
+[7m  [0m [91m             ~~~~~~~~~~
+[0m[96mtests/rules.test.ts[0m:[93m55[0m:[93m33[0m - [91merror[0m[90m TS2345: [0mArgument of type 'number' is not assignable to parameter of type 'MetaProgress'.
+[7m55[0m     const lost = tick(createRun(5), CONFIG.run.seconds)
+[7m  [0m [91m                                ~
+[0m[96mtests/rules.test.ts[0m:[93m61[0m:[93m31[0m - [91merror[0m[90m TS2345: [0mArgument of type 'number' is not assignable to parameter of type 'MetaProgress'.
+[7m61[0m     let s = collect(createRun(1)).state
+[7m  [0m [91m                              ~
+[0m[96mtests/rules.test.ts[0m:[93m63[0m:[93m39[0m - [91merror[0m[90m TS2345: [0mArgument of type 'number' is not assignable to parameter of type 'MetaProgress'.
+[7m63[0m     s = collect(damage(tick(createRun(1), CONFIG.run.seconds * 0.6)).state).state
+[7m  [0m [91m                                      ~
+[0m[96mtests/rules.test.ts[0m:[93m65[0m:[93m28[0m - [91merror[0m[90m TS2345: [0mArgument of type 'number' is not assignable to parameter of type 'MetaProgress'.
+[7m65[0m     expect(stars(createRun(1))).toBe(0)
+[7m  [0m [91m                           ~
+[0m[96mtests/tuning.test.ts[0m:[93m34[0m:[93m22[0m - [91merror[0m[90m TS2345: [0mArgument of type 'number' is not assignable to parameter of type 'MetaProgress'.
+[7m34[0m     expect(createRun(1).lives).toBe(3)
+[7m  [0m [91m                     ~
+[0m[96mtests/tuning.test.ts[0m:[93m34[0m:[93m25[0m - [91merror[0m[90m TS2339: [0mProperty 'lives' does not exist on type 'RunState'.
+[7m34[0m     expect(createRun(1).lives).toBe(3)
+[7m  [0m [91m                        ~~~~~
+[0m[96mtests/tuning.test.ts[0m:[93m39[0m:[93m46[0m - [91merror[0m[90m TS2345: [0mArgument of type 'number' is not assignable to parameter of type 'MetaProgress'.
+[7m39[0m     tuning.activate('run'); expect(createRun(1).lives).toBe(5)
+[7m  [0m [91m                                             ~
+[0m[96mtests/tuning.test.ts[0m:[93m39[0m:[93m49[0m - [91merror[0m[90m TS2339: [0mProperty 'lives' does not exist on type 'RunState'.
+[7m39[0m     tuning.activate('run'); expect(createRun(1).lives).toBe(5)
+[7m  [0m [91m                                                ~~~~~
+[0m[96mtests/tuning.test.ts[0m:[93m77[0m:[93m37[0m - [91merror[0m[90m TS2554: [0mExpected 0 arguments, but got 2.
+[7m77[0m     const camera = new FollowCamera(physics, player.collider)
+[7m  [0m [91m                                    ~~~~~~~~~~~~~~~~~~~~~~~~
+[0m[96mtests/tuning.test.ts[0m:[93m81[0m:[93m49[0m - [91merror[0m[90m TS2345: [0mArgument of type '{ x: number; y: number; }' is not assignable to parameter of type 'number'.
+[7m81[0m       camera.update(new THREE.Vector3(0, 5, 0), { x: 0, y: 0 }, 1, true)
+[7m  [0m [91m                                                ~~~~~~~~~~~~~~
+[0m[96mtests/tuning.test.ts[0m:[93m82[0m:[93m28[0m - [91merror[0m[90m TS2339: [0mProperty 'fov' does not exist on type 'OrthographicCamera'.
+[7m82[0m       expect(camera.camera.fov).toBe(90)
+[7m  [0m [91m                           ~~~
+[0mFound 78 errors in 7 files.
+Errors  Files
+     1  src/game/actors.ts[90m:2
+[0m     1  src/game/arena.ts[90m:12
+[0m    10  src/game/game.ts[90m:4
+[0m     7  src/main.ts[90m:33
+[0m    26  src/ui/ui.ts[90m:6
+[0m    26  tests/rules.test.ts[90m:3
+[0m     7  tests/tuning.test.ts[90m:34
+[0m[41m[30m ELIFECYCLE [39m[49m [31mCommand failed with exit code 2.
+[32mubuntu@sandbox:~/cendreval$ [0m

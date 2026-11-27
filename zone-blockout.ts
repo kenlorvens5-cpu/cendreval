@@ -1,0 +1,260 @@
+import * as THREE from 'three'
+import type { ZoneId } from './rules'
+import { ZONE_CATALOG, ZONE_LINKS } from './zone-catalog'
+import { buildVillageBlockout, VILLAGE_BOUNDS, type Blocker } from './village'
+
+export type BlockoutBounds = { minX: number; maxX: number; minZ: number; maxZ: number }
+export type PlaceholderEnemyKind = 'beast' | 'child-creature'
+export type PlaceholderEnemySpawn = { id: string; kind: PlaceholderEnemyKind; wave: number; position: THREE.Vector3 }
+export type PlaceholderPotSpawn = { id: string; position: THREE.Vector3 }
+export type ZoneExit = { destination: ZoneId; position: THREE.Vector3 }
+
+export type ZoneBlockout = {
+  id: ZoneId
+  group: THREE.Group
+  bounds: BlockoutBounds
+  blockers: Blocker[]
+  entry: THREE.Vector3
+  exits: ZoneExit[]
+  enemies: PlaceholderEnemySpawn[]
+  pots: PlaceholderPotSpawn[]
+  priestPosition?: THREE.Vector3
+}
+
+type Point = readonly [number, number, number]
+
+const ROUTE_LINKS = ZONE_LINKS as readonly { from: ZoneId; to: ZoneId }[]
+const AREAS: Record<ZoneId, { bounds: BlockoutBounds; entry: Point; exitPoints: Partial<Record<ZoneId, Point>> }> = {
+  village: {
+    bounds: VILLAGE_BOUNDS,
+    entry: [0, 0, 3.7],
+    exitPoints: { woods: [0, 0, -12.5] },
+  },
+  woods: {
+    bounds: { minX: -14, maxX: 14, minZ: -21, maxZ: 21 },
+    entry: [0, 0, 18],
+    exitPoints: { village: [0, 0, 19], church: [0, 0, -19] },
+  },
+  church: {
+    bounds: { minX: -12, maxX: 12, minZ: -15, maxZ: 15 },
+    entry: [0, 0, 12.8],
+    exitPoints: { woods: [0, 0, 13.5], catacombs: [0, 0, -13.5] },
+  },
+  catacombs: {
+    bounds: { minX: -11, maxX: 11, minZ: -18, maxZ: 18 },
+    entry: [0, 0, 16],
+    exitPoints: { church: [0, 0, 16.5] },
+  },
+}
+
+const point = (value: Point): THREE.Vector3 => new THREE.Vector3(...value)
+
+function material(color: string, options: Partial<THREE.MeshStandardMaterialParameters> = {}): THREE.MeshStandardMaterial {
+  return new THREE.MeshStandardMaterial({ color, roughness: 0.96, ...options })
+}
+
+function mesh(geometry: THREE.BufferGeometry, mat: THREE.Material, at: Point): THREE.Mesh {
+  const object = new THREE.Mesh(geometry, mat)
+  object.position.set(...at)
+  object.castShadow = true
+  object.receiveShadow = true
+  return object
+}
+
+function addGround(group: THREE.Group, width: number, depth: number, mat: THREE.Material): void {
+  group.add(mesh(new THREE.BoxGeometry(width, 0.3, depth), mat, [0, -0.18, 0]))
+}
+
+function addPortal(group: THREE.Group, at: Point): void {
+  const marker = new THREE.Group()
+  const stone = material('#514b44')
+  const lintel = mesh(new THREE.BoxGeometry(2.3, 0.36, 0.5), stone, [0, 2.55, 0])
+  const left = mesh(new THREE.BoxGeometry(0.36, 2.55, 0.5), stone, [-0.96, 1.28, 0])
+  const right = mesh(new THREE.BoxGeometry(0.36, 2.55, 0.5), stone, [0.96, 1.28, 0])
+  marker.add(lintel, left, right)
+  marker.position.set(...at)
+  group.add(marker)
+}
+
+function addTree(group: THREE.Group, x: number, z: number, blockers: Blocker[], scale = 1): void {
+  const trunk = mesh(new THREE.CylinderGeometry(0.2 * scale, 0.32 * scale, 3.1 * scale, 6), material('#39332d'), [x, 1.55 * scale, z])
+  const crown = mesh(new THREE.ConeGeometry(1.2 * scale, 2.8 * scale, 6), material('#252723'), [x, 4 * scale, z])
+  group.add(trunk, crown)
+  blockers.push({ minX: x - 0.48 * scale, maxX: x + 0.48 * scale, minZ: z - 0.48 * scale, maxZ: z + 0.48 * scale })
+}
+
+function addPillar(group: THREE.Group, x: number, z: number, blockers: Blocker[], height = 4): void {
+  const pillar = mesh(new THREE.CylinderGeometry(0.42, 0.52, height, 8), material('#4d4943'), [x, height / 2, z])
+  group.add(pillar)
+  blockers.push({ minX: x - 0.62, maxX: x + 0.62, minZ: z - 0.62, maxZ: z + 0.62 })
+}
+
+function buildWoods(group: THREE.Group, blockers: Blocker[]): void {
+  addGround(group, 28, 42, material('#30312d'))
+  group.add(mesh(new THREE.BoxGeometry(4.2, 0.035, 39), material('#49453d'), [0, 0.012, 0]))
+  const trees: Point[] = [
+    [-11, 0, -16], [-8, 0, -11], [-12, 0, -5], [-9, 0, 3], [-12, 0, 12],
+    [10, 0, -17], [12, 0, -9], [9, 0, -2], [12, 0, 7], [9, 0, 15],
+    [-5, 0, -17], [5, 0, -12], [-6, 0, 11], [5, 0, 16],
+  ]
+  for (const [x, , z] of trees) addTree(group, x, z, blockers, 0.9 + Math.abs(x) / 40)
+  // Blood tracks carry the already-confirmed route deeper into the dark wood.
+  for (const [x, z] of [[-0.4, 8], [0.25, 2], [0.1, -5], [-0.2, -12]] as const) {
+    const stain = mesh(new THREE.CircleGeometry(0.27, 8), material('#4e2421'), [x, 0.028, z])
+    stain.rotation.x = -Math.PI / 2
+    group.add(stain)
+  }
+}
+
+function buildChurch(group: THREE.Group, blockers: Blocker[]): void {
+  const stone = material('#514d47')
+  addGround(group, 24, 30, material('#4a4640'))
+  // Low side walls leave the nave legible while keeping the doorway traversable.
+  for (const x of [-10.5, 10.5]) {
+    group.add(mesh(new THREE.BoxGeometry(1, 4.3, 28), stone, [x, 2.1, 0]))
+    blockers.push({ minX: x - 0.6, maxX: x + 0.6, minZ: -14, maxZ: 14 })
+  }
+  for (const z of [-13.5, 13.5]) {
+    group.add(mesh(new THREE.BoxGeometry(8, 4.3, 1), stone, [-6, 2.1, z]))
+    group.add(mesh(new THREE.BoxGeometry(8, 4.3, 1), stone, [6, 2.1, z]))
+    group.add(mesh(new THREE.BoxGeometry(4, 1.7, 1), stone, [0, 3.45, z]))
+    blockers.push({ minX: -10.5, maxX: -2, minZ: z - 0.55, maxZ: z + 0.55 })
+    blockers.push({ minX: 2, maxX: 10.5, minZ: z - 0.55, maxZ: z + 0.55 })
+  }
+  for (const x of [-7, 7]) for (const z of [-7, 2, 9]) addPillar(group, x, z, blockers, 4.2)
+  const altar = mesh(new THREE.BoxGeometry(3.2, 0.9, 1.25), material('#625b50'), [0, 0.45, -8.7])
+  group.add(altar)
+  blockers.push({ minX: -1.9, maxX: 1.9, minZ: -9.5, maxZ: -7.9 })
+  // A dark floor marking points to the underground passage; its shape is only a placeholder.
+  const opening = mesh(new THREE.CircleGeometry(2.2, 20), material('#171615'), [0, 0.01, -12.4])
+  opening.rotation.x = -Math.PI / 2
+  group.add(opening)
+  for (const z of [8, 1, -5]) {
+    const stain = mesh(new THREE.CircleGeometry(0.25, 8), material('#4e2421'), [0.6, 0.03, z])
+    stain.rotation.x = -Math.PI / 2
+    group.add(stain)
+  }
+}
+
+function buildCatacombs(group: THREE.Group, blockers: Blocker[]): void {
+  const stone = material('#3d3b38')
+  addGround(group, 22, 36, material('#343330'))
+  for (const x of [-9.5, 9.5]) {
+    group.add(mesh(new THREE.BoxGeometry(1, 4, 34), stone, [x, 2, 0]))
+    blockers.push({ minX: x - 0.55, maxX: x + 0.55, minZ: -17, maxZ: 17 })
+  }
+  for (const z of [-17, 17]) {
+    if (z > 0) {
+      group.add(mesh(new THREE.BoxGeometry(7.5, 4, 1), stone, [-5.25, 2, z]))
+      group.add(mesh(new THREE.BoxGeometry(7.5, 4, 1), stone, [5.25, 2, z]))
+      group.add(mesh(new THREE.BoxGeometry(3, 1.5, 1), stone, [0, 3.25, z]))
+      blockers.push({ minX: -9.5, maxX: -2, minZ: z - 0.5, maxZ: z + 0.5 }, { minX: 2, maxX: 9.5, minZ: z - 0.5, maxZ: z + 0.5 })
+    } else {
+      group.add(mesh(new THREE.BoxGeometry(18, 4, 1), stone, [0, 2, z]))
+      blockers.push({ minX: -9.5, maxX: 9.5, minZ: z - 0.5, maxZ: z + 0.5 })
+    }
+  }
+  for (const x of [-6.5, 6.5]) for (const z of [-11, -1, 9]) addPillar(group, x, z, blockers, 3.5)
+  // Repeated low relief forms suggest old markings without committing to any final iconography.
+  const symbols = material('#746d61')
+  for (const z of [-9, -4, 1, 6]) {
+    const ring = mesh(new THREE.TorusGeometry(0.42, 0.035, 5, 16), symbols, [0, 1.8, z])
+    ring.rotation.x = Math.PI / 2
+    group.add(ring)
+    const line = mesh(new THREE.BoxGeometry(0.08, 0.06, 0.8), symbols, [0, 1.8, z])
+    group.add(line)
+  }
+  const bloodPool = mesh(new THREE.CircleGeometry(3.2, 22), material('#401c1b'), [0, 0.02, -12.8])
+  bloodPool.rotation.x = -Math.PI / 2
+  group.add(bloodPool)
+}
+
+function addExitPortals(group: THREE.Group, zone: ZoneId): void {
+  for (const [destination, at] of Object.entries(AREAS[zone].exitPoints) as [ZoneId, Point][]) {
+    // Only catalogued adjacent routes receive a physical threshold.
+    const linked = ROUTE_LINKS.some(link => (link.from === zone && link.to === destination) || (link.to === zone && link.from === destination))
+    if (linked && zone !== 'village') addPortal(group, at)
+  }
+}
+
+function enemySpawns(zone: ZoneId): PlaceholderEnemySpawn[] {
+  const villageWaves: Point[][] = [
+    // Première vague dans la rue latérale qui rejoint la place.
+    [[5.5, 0, 0], [7.4, 0, 0], [9.3, 0, 0], [11.2, 0, 0]],
+    // Rue principale qui mène aux bois.
+    [[-1, 0, -4.2], [1, 0, -4.2], [-1, 0, -6.4], [1, 0, -6.4]],
+    // Place du village.
+    [[-2.8, 0, -1.5], [2.8, 0, -1.5], [-2.8, 0, 1.5], [2.8, 0, 1.5]],
+    // Passage entre la place et les maisons de l’ouest.
+    [[-5.5, 0, -3.3], [-6.1, 0, -0.6], [-6.2, 0, 2.2], [-5.6, 0, 5]],
+    // Passage entre la place et les maisons de l’est.
+    [[6.1, 0, -6.2], [6.1, 0, -3.2], [6, 0, 3.2], [6, 0, 6.2]],
+    // Dernier groupe dans la partie sud du village; cinq bêtes complètent le total de 25.
+    [[-4, 0, 10.2], [-2, 0, 10.8], [0, 0, 10], [2, 0, 10.8], [4, 0, 10.2]],
+  ]
+  const values: Record<ZoneId, Array<{ id: string; kind: PlaceholderEnemyKind; wave: number; at: Point }>> = {
+    village: villageWaves.flatMap((wave, waveIndex) => wave.map((at, memberIndex) => ({
+      id: `infected-animal-village-${waveIndex * 4 + memberIndex + 1}`,
+      kind: 'beast' as const,
+      wave: waveIndex,
+      at,
+    }))),
+    woods: [
+      { id: 'infected-animal-woods-1', kind: 'beast', wave: 0, at: [-3.6, 0, 5] },
+      { id: 'infected-animal-woods-2', kind: 'beast', wave: 0, at: [5, 0, -7] },
+    ],
+    church: [{ id: 'infected-animal-church-1', kind: 'beast', wave: 0, at: [4.2, 0, -5.7] }],
+    catacombs: [
+      { id: 'child-creature-1', kind: 'child-creature', wave: 0, at: [-3.6, 0, -3.4] },
+      { id: 'child-creature-2', kind: 'child-creature', wave: 0, at: [3.4, 0, -7.2] },
+    ],
+  }
+  return values[zone].map(item => ({ id: item.id, kind: item.kind, wave: item.wave, position: point(item.at) }))
+}
+
+function potSpawns(zone: ZoneId): PlaceholderPotSpawn[] {
+  const values: Record<ZoneId, Point[]> = {
+    village: [[-5.2, 0, 3.4]],
+    woods: [[-6.3, 0, 1.2], [6.8, 0, 12]],
+    church: [[-4.4, 0, -1.5]],
+    catacombs: [[6, 0, 5.8]],
+  }
+  return values[zone].map((at, index) => ({ id: `${zone}-pot-${index + 1}`, position: point(at) }))
+}
+
+/**
+ * Construct a scene-only prototype for one named place. Thresholds are spatial and reversible;
+ * the unresolved village-exploration quest gate is intentionally not replaced with a guessed rule.
+ */
+export function buildZoneBlockout(zone: ZoneId): ZoneBlockout {
+  if (!Object.hasOwn(ZONE_CATALOG, zone)) throw new Error(`Unknown Cendreval zone: ${String(zone)}`)
+  const group = new THREE.Group()
+  group.name = `zone-${zone}`
+  const blockers: Blocker[] = []
+
+  if (zone === 'village') {
+    const village = buildVillageBlockout()
+    group.add(village.group)
+    blockers.push(...village.blockers)
+  } else if (zone === 'woods') buildWoods(group, blockers)
+  else if (zone === 'church') buildChurch(group, blockers)
+  else buildCatacombs(group, blockers)
+
+  addExitPortals(group, zone)
+
+  const exits = Object.entries(AREAS[zone].exitPoints)
+    .filter(([destination]) => ROUTE_LINKS.some(link => (link.from === zone && link.to === destination) || (link.to === zone && link.from === destination)))
+    .map(([destination, at]) => ({ destination: destination as ZoneId, position: point(at) }))
+
+  return {
+    id: zone,
+    group,
+    bounds: { ...AREAS[zone].bounds },
+    blockers,
+    entry: point(AREAS[zone].entry),
+    exits,
+    enemies: enemySpawns(zone),
+    pots: potSpawns(zone),
+    priestPosition: zone === 'catacombs' ? new THREE.Vector3(0, 0, -12.6) : undefined,
+  }
+}

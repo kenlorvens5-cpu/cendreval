@@ -1,0 +1,118 @@
+import './styles/main.css'
+import { Input } from './engine/input'
+import { GameLoop } from './engine/loop'
+import { Renderer } from './engine/renderer'
+import { Game } from './game/game'
+import {
+  COMBAT_ACTION_EVENT,
+  INCOMING_ATTACK_WINDOW_EVENT,
+  TouchCombatRouter,
+  type CombatActionCommand,
+  type IncomingAttackWindow,
+} from './game/combat-input'
+import { TOUCH_GESTURE_EVENT, TouchControls } from './ui/touch'
+import type { RecognizedTouchGesture } from './ui/gesture-recognizer'
+import { Ui } from './ui/ui'
+
+function boot(): void {
+  const canvas = document.querySelector<HTMLCanvasElement>('#game')!
+  const uiRoot = document.getElementById('ui')!
+  const input = new Input(canvas)
+  const renderer = new Renderer(canvas, 'medium')
+  const game = new Game(renderer, input)
+  let loop: GameLoop
+  let ui: Ui
+
+  const pause = () => {
+    if (game.mode !== 'playing') return
+    if (game.pause()) ui.show('pause')
+    else ui.updateHud(game.state, {
+      canPause: game.canPause,
+      canPray: game.canPrayNow,
+      interactionPrompt: game.interactionPrompt,
+      statusMessage: game.currentStatusMessage,
+      priestHealthPercent: game.priestHealthPercent,
+    })
+  }
+  const resume = () => {
+    if (game.mode !== 'paused') return
+    game.resume()
+    ui.show('hud')
+    loop.resetAccumulator()
+  }
+
+  ui = new Ui(uiRoot, {
+    start: () => {
+      game.start()
+      ui.show('hud')
+      loop.resetAccumulator()
+    },
+    pause,
+    resume,
+    quit: () => {
+      game.toTitle()
+      ui.show('title')
+    },
+    interact: () => game.interact(),
+    pray: () => game.pray(),
+  })
+
+  new TouchControls(uiRoot, input, () => game.mode === 'playing')
+  const combatInput = new TouchCombatRouter()
+  game.setAttackWindowSink(attackWindow => {
+    window.dispatchEvent(new CustomEvent<IncomingAttackWindow | null>(INCOMING_ATTACK_WINDOW_EVENT, { detail: attackWindow }))
+  })
+  window.addEventListener(TOUCH_GESTURE_EVENT, event => {
+    const gesture = (event as CustomEvent<RecognizedTouchGesture>).detail
+    const action = combatInput.route(gesture)
+    if (action) window.dispatchEvent(new CustomEvent<CombatActionCommand>(COMBAT_ACTION_EVENT, { detail: action }))
+  })
+  window.addEventListener(COMBAT_ACTION_EVENT, event => {
+    game.handleCombatAction((event as CustomEvent<CombatActionCommand>).detail)
+  })
+  // Enemy patterns publish active/parry intervals using performance.now(), shared with Pointer events.
+  window.addEventListener(INCOMING_ATTACK_WINDOW_EVENT, event => {
+    combatInput.setIncomingAttackWindow((event as CustomEvent<IncomingAttackWindow | null>).detail)
+  })
+
+  loop = new GameLoop({
+    beforeFrame: frameSeconds => input.update(frameSeconds),
+    step: dt => {
+      if (input.consume('pause')) {
+        if (game.mode === 'playing') pause()
+        else if (game.mode === 'paused') resume()
+      }
+      if (game.mode === 'playing') game.step(dt)
+    },
+    render: (_alpha, frameSeconds) => {
+      game.render(frameSeconds)
+      if (game.mode === 'wake') {
+        if (ui.screen !== 'wake') ui.show('wake')
+      } else if (game.mode === 'playing' || game.mode === 'paused') {
+        ui.updateHud(game.state, {
+          canPause: game.canPause,
+          canPray: game.canPrayNow,
+          interactionPrompt: game.interactionPrompt,
+          statusMessage: game.currentStatusMessage,
+          priestHealthPercent: game.priestHealthPercent,
+        })
+      }
+      loop.paused = game.mode !== 'playing'
+    },
+  })
+  loop.start()
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pause()
+  })
+  window.addEventListener('game:pause', pause)
+  ;(window as unknown as { __game: unknown }).__game = { game, ui, input, combatInput }
+}
+
+try {
+  boot()
+} catch (error) {
+  console.error(error)
+  const root = document.getElementById('ui')
+  if (root) root.innerHTML = `<div class="fatal">Le jeu n’a pas pu démarrer : ${String((error as Error)?.message ?? error).replace(/[<>&]/g, '')}</div>`
+}
