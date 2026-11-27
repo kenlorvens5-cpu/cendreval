@@ -44,6 +44,9 @@ type EnemyRuntime = {
   wave: number
   root: THREE.Group
   state: EnemyCombatState
+  attackOrigin: THREE.Vector3 | null
+  attackDirection: THREE.Vector3 | null
+}
 }
 
 type PotRuntime = { id: string; zone: ZoneId; root: THREE.Group }
@@ -307,8 +310,16 @@ export class Game {
     root.position.copy(spawn.position)
     this.buildTemporaryEnemy(root, spawn.kind)
     this.zones.get(zone)!.group.add(root)
-    this.enemies.push({ id: spawn.id, zone, kind: spawn.kind, wave: spawn.wave, root, state: createEnemyCombatState(spawn.id, BETA_TUNING.enemy.health, performance.now()) })
-  }
+ this.enemies.push({
+  id: spawn.id,
+  zone,
+  kind: spawn.kind,
+  wave: spawn.wave,
+  root,
+  state: createEnemyCombatState(spawn.id, BETA_TUNING.enemy.health, performance.now()),
+  attackOrigin: null,
+  attackDirection: null,
+}) 
 
   private addPot(zone: ZoneId, id: string, position: THREE.Vector3): void {
     const root = new THREE.Group()
