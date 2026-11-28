@@ -272,3 +272,11 @@ Pour la mise en scène, l’échelle peut se lire par la silhouette, la comparai
 - **Chemins confirmés :** varier les tracés et prévoir un mélange de petits détours et de branches plus longues. Le plan doit respecter les retours entre zones déjà visitées et les accès liés aux quêtes déjà décrits dans ces notes.
 - **Durées provisoires par zone :** estimation actuelle du parcours principal : village 8 à 12 minutes, bois 18 à 24 minutes, église 6 à 8 minutes, catacombes 13 à 16 minutes. À ajuster pendant le prototypage.
 - **Rapports de surface confirmés :** village 1×; bois 2 à 2,5×; église environ 0,7×; catacombes environ 1,2× la surface jouable du village. Il s’agit de proportions relatives; les dimensions en mètres restent à déterminer à partir de l’échelle du chevalier et de la caméra.
+
+## Circulation de la carte — parcours validé le 28 novembre 2026
+
+- **Village :** partir de la place centrale; proposer une ruelle courte en boucle et un détour périphérique plus long qui reviennent au parcours principal.
+- **Bois :** un sentier principal, un détour court qui le rejoint et une branche plus longue qui mène à la vieille église.
+- **Vieille église :** zone compacte reliée aux bois; le passage secret mène aux catacombes.
+- **Catacombes :** parcours principal avec des branches et salles secondaires, puis la salle finale.
+- Cette circulation reprend le plan approuvé par l’utilisateur. Les retours vers les zones déjà visitées restent possibles comme indiqué dans les règles de progression.
