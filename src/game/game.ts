@@ -38,7 +38,6 @@ export class Game {
   private readonly commands: CombatActionCommand[] = []
   private attackWindowSink?: (window: IncomingAttackWindow | null) => void
   private playerPosition = new THREE.Vector3()
-  private spawnPosition = new THREE.Vector3()
   private combatEndedAt = 0
   private activeCount = 0
   private villageWave = -1
@@ -49,6 +48,7 @@ export class Game {
   private message = ''
   private messageUntil = 0
   private dodgeInvulnerableUntil = 0
+  private staggerUntil = 0
 
   constructor(private readonly renderer: Renderer, private readonly input: Input) {
     this.scene.background = new THREE.Color('#211f1c')
@@ -189,7 +189,7 @@ export class Game {
     if (this.input.consume('confirm')) this.commands.push({ action: 'attack', at: now })
     if (this.input.consume('dash')) this.dodge('up', now)
 
-    this.movePlayer(dt, this.input.move.x, this.input.move.y)
+    if (now >= this.staggerUntil) this.movePlayer(dt, this.input.move.x, this.input.move.y)
     this.processCommands(now)
     this.updateEnemies(dt, now)
     this.updatePriest(dt, now)
@@ -245,7 +245,6 @@ export class Game {
     this.scene.add(this.zone.group)
     const entry = from ? this.zone.exits.find(exit => exit.destination === from)?.position : undefined
     this.playerPosition.copy(entry ?? this.zone.entry)
-    this.spawnPosition.copy(this.zone.entry)
     this.player.position.copy(this.playerPosition)
     this.scene.background = new THREE.Color(id === 'catacombs' ? '#11100f' : id === 'woods' ? '#191b18' : '#211f1c')
     this.scene.fog = new THREE.Fog(this.scene.background as THREE.Color, 26, 68)
@@ -394,7 +393,7 @@ export class Game {
   }
 
   private resolvePriestCommand(command: CombatActionCommand, now: number): void {
-    if (!this.priestCombat) return
+    if (!this.priestCombat || this.priestDefeatAt !== null) return
     const range = command.action === 'attack' ? BETA_TUNING.priest.attackDistance : BETA_TUNING.priest.triggerDistance
     if (this.priestMesh && this.playerPosition.distanceTo(this.priestMesh.position) > range) {
       this.setMessage('Le prêtre est hors de portée.')
@@ -413,9 +412,18 @@ export class Game {
       if (hit.luckyHit) {
         this.setMessage('Le prêtre vacille, puis devient plus agressif.')
         this.beginForcedDefeat(now)
+      } else {
+        const ordinaryDamage = this.state.priestMaxHealth * BETA_TUNING.priest.ordinaryHitPercent / 100
+        this.state = { ...hit.state, priestHealth: Math.max(1, hit.state.priestHealth - ordinaryDamage) }
       }
     } else if (command.action === 'parry' && (result.status !== 'resolved' || result.state.incomingAttackResult === 'hit')) {
-      this.hurtPlayer(this.state.priestAggressive ? BETA_TUNING.priest.aggressiveAttackDamage : BETA_TUNING.priest.baseAttackDamage, this.priestMesh?.position ?? this.playerPosition, now)
+      this.hurtPlayer(
+        this.state.priestAggressive ? BETA_TUNING.priest.aggressiveAttackDamage : BETA_TUNING.priest.baseAttackDamage,
+        this.priestMesh?.position ?? this.playerPosition,
+        now,
+        BETA_TUNING.priest.knockbackDistance,
+        BETA_TUNING.priest.knockbackAnimationSeconds,
+      )
     }
   }
 
@@ -450,22 +458,29 @@ export class Game {
     const from = source === 'priest'
       ? this.priestMesh?.position ?? this.playerPosition
       : [...this.enemies.values()].find(enemy => enemy.zone === this.state.zone)?.root.position ?? this.playerPosition
-    this.hurtPlayer(amount, from, now)
+    this.hurtPlayer(
+      amount,
+      from,
+      now,
+      source === 'priest' ? BETA_TUNING.priest.knockbackDistance : BETA_TUNING.enemy.knockbackDistance,
+      source === 'priest' ? BETA_TUNING.priest.knockbackAnimationSeconds : 0,
+    )
     if (this.state.health <= 0) {
       if (this.state.phase === 'priest') this.beginForcedDefeat(now)
       else this.respawnPlayer()
     }
   }
 
-  private hurtPlayer(amount: number, from: THREE.Vector3, now: number): void {
+  private hurtPlayer(amount: number, from: THREE.Vector3, now: number, knockbackDistance = BETA_TUNING.enemy.knockbackDistance, staggerSeconds = 0): void {
     if (now < this.dodgeInvulnerableUntil) return
     this.state = takeDamage(this.state, amount)
     const away = this.playerPosition.clone().sub(from).setY(0)
     if (away.lengthSq() > 0.001) {
-      away.normalize().multiplyScalar(BETA_TUNING.enemy.knockbackDistance)
+      away.normalize().multiplyScalar(knockbackDistance)
       this.playerPosition.add(away)
       this.player.position.copy(this.playerPosition)
     }
+    if (staggerSeconds > 0) this.staggerUntil = Math.max(this.staggerUntil, now + staggerSeconds * 1000)
     this.setMessage('Le chevalier est blessé.')
   }
 
@@ -486,7 +501,13 @@ export class Game {
     const previous = this.priestCombat
     this.priestCombat = advanceEnemyCombat(this.priestCombat, now, this.priestTuning())
     if (hasUnansweredAttackExpired(previous, this.priestCombat) && distance <= BETA_TUNING.priest.attackDistance) {
-      this.hurtPlayer(this.state.priestAggressive ? BETA_TUNING.priest.aggressiveAttackDamage : BETA_TUNING.priest.baseAttackDamage, this.priestMesh?.position ?? spawn, now)
+      this.hurtPlayer(
+        this.state.priestAggressive ? BETA_TUNING.priest.aggressiveAttackDamage : BETA_TUNING.priest.baseAttackDamage,
+        this.priestMesh?.position ?? spawn,
+        now,
+        BETA_TUNING.priest.knockbackDistance,
+        BETA_TUNING.priest.knockbackAnimationSeconds,
+      )
     }
     if (this.priestMesh) this.priestMesh.rotation.y += dt * 0.2
   }
@@ -571,12 +592,21 @@ export class Game {
   }
 
   private respawnPlayer(): void {
-    const away = this.playerPosition.clone().sub(this.spawnPosition)
+    const deathPosition = this.playerPosition.clone()
+    const threat = this.state.phase === 'priest'
+      ? this.priestMesh?.position
+      : [...this.enemies.values()].find(enemy => enemy.zone === this.state.zone)?.root.position
+    const away = threat ? deathPosition.clone().sub(threat) : new THREE.Vector3(1, 0, 0)
+    away.y = 0
     if (away.lengthSq() < 0.01) away.set(1, 0, 0)
     away.normalize().multiplyScalar(BETA_TUNING.player.respawnOffset)
     this.state = respawn(this.state)
-    this.playerPosition.copy(this.spawnPosition).add(away)
+    const x = this.resolveAxis(deathPosition.x + away.x, deathPosition.z, true)
+    const z = this.resolveAxis(deathPosition.z + away.z, x, false)
+    this.playerPosition.set(x, 0, z)
     this.player.position.copy(this.playerPosition)
+    this.staggerUntil = 0
+    this.dodgeInvulnerableUntil = 0
     this.setMessage('Le chevalier reprend son souffle et revient au combat.')
   }
 
