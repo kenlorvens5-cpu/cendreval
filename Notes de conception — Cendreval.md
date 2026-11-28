@@ -258,3 +258,9 @@ Rendu de jeu 3D semi-réaliste sombre; silhouettes et proportions légèrement g
 - L’orientation portrait/paysage n’est pas verrouillée par ces notes; ne pas la modifier sans vérifier le projet ou demander le choix.
 
 Ces règles guident la production, mais ne remplacent pas une vérification sur appareils Android réels. La cible de performance doit être mesurée, non supposée.
+
+## Présences monstrueuses dans le décor — précision du 28 novembre 2026
+
+L’utilisateur confirme que certaines créatures gigantesques font partie du décor et de l’atmosphère sans être automatiquement des ennemis à combattre. Exemples confirmés : un squelette de dragon géant intégré au paysage et des formes monstrueuses que l’on aperçoit dans les forêts.
+
+Pour la mise en scène, l’échelle peut se lire par la silhouette, la comparaison avec les arbres et le chevalier, l’occlusion par la végétation ou le relief, et la profondeur atmosphérique. Ce sont des recommandations visuelles pour adapter l’idée au jeu isométrique Android, pas de nouveaux faits de lore. L’espèce des formes forestières, leur hostilité, leurs mouvements, leur interaction et leur rôle dans le récit restent à définir. Distinguer visuellement ces présences du décor des ennemis actifs et des chemins de combat; ne pas décider automatiquement qu’elles sont des boss, des combats ou des éléments interactifs. La référence à la citadelle-dragon du moodboard ne fixe pas leur apparence exacte.
