@@ -190,8 +190,8 @@ export class Game {
     if (this.input.consume('dash')) this.dodge('up', now)
 
     this.movePlayer(dt, this.input.move.x, this.input.move.y)
-    this.updateEnemies(dt, now)
     this.processCommands(now)
+    this.updateEnemies(dt, now)
     this.updatePriest(dt, now)
     this.updateImpurity(dt)
     this.updateNearbyCount()
@@ -369,8 +369,9 @@ export class Game {
       const targets = [...this.enemies.values()]
         .filter(enemy => enemy.zone === this.state.zone)
         .sort((a, b) => a.root.position.distanceTo(this.playerPosition) - b.root.position.distanceTo(this.playerPosition))
-      const enemy = command.targetId
-        ? targets.find(item => item.spawn.id === command.targetId)
+      const targetId = 'targetId' in command ? command.targetId : undefined
+      const enemy = targetId
+        ? targets.find(item => item.spawn.id === targetId)
         : command.action === 'attack'
           ? targets.find(item => item.root.position.distanceTo(this.playerPosition) <= BETA_TUNING.enemy.hitDistance)
           : targets.find(item => item.combat.incomingAttackWindow !== null)
@@ -382,7 +383,10 @@ export class Game {
         this.zone.group.remove(enemy.root)
         this.enemies.delete(resolution.defeatedEnemyId)
       } else if (resolution.status === 'resolved') {
-        this.setMessage(command.action === 'parry' ? 'Parade réussie.' : command.action === 'dodge' ? 'Esquive réussie.' : 'Le coup atteint la bête.')
+        if (command.action === 'parry' && resolution.state.incomingAttackResult === 'hit') {
+          this.hurtPlayer(BETA_TUNING.enemy.attackDamage, enemy.root.position, now)
+        }
+        this.setMessage(command.action === 'parry' ? 'Parade résolue.' : command.action === 'dodge' ? 'Esquive.' : 'Le coup atteint la bête.')
       } else if (command.action === 'parry' && enemy.combat.phase === 'attacking') {
         this.hurtPlayer(BETA_TUNING.enemy.attackDamage, enemy.root.position, now)
       }
@@ -410,7 +414,7 @@ export class Game {
         this.setMessage('Le prêtre vacille, puis devient plus agressif.')
         this.beginForcedDefeat(now)
       }
-    } else if (command.action === 'parry' && result.status !== 'resolved') {
+    } else if (command.action === 'parry' && (result.status !== 'resolved' || result.state.incomingAttackResult === 'hit')) {
       this.hurtPlayer(this.state.priestAggressive ? BETA_TUNING.priest.aggressiveAttackDamage : BETA_TUNING.priest.baseAttackDamage, this.priestMesh?.position ?? this.playerPosition, now)
     }
   }
