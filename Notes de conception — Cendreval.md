@@ -210,3 +210,10 @@ Ces choix de réglage restent provisoires. Aucun modèle final, portrait final, 
 - La machine de combat pure, le catalogue des zones, les règles de vie/impureté/prière/prêtre, le blockout et les réglages temporaires ont des tests Vitest. À la vérification du 27 novembre 2026, `pnpm typecheck`, `pnpm test` (95 tests) et `pnpm build` réussissent; `git diff --check` réussit aussi. Le serveur Preview retourne HTTP 200. Le script `pnpm smoke` du starter utilise encore des sélecteurs/scènes d’un autre jeu et n’a pas été exécuté comme preuve pour Cendreval.
 - Ces validations techniques ne remplacent pas les critères de bêta encore ouverts ni l’acceptation tactile sur un appareil réel.
 - Diagnostic du 26 novembre 2026 : un coup ordinaire au prêtre faisait passer sa vie interne de 100 à 99,8 points de pourcentage, mais l’étiquette arrondie à l’entier affichait encore « 100 % ». L’affichage et sa valeur ARIA exposent maintenant une décimale; le réglage provisoire de dégâts ordinaires reste inchangé. Les événements `attack` et `tap` émis dans la page utilisaient le même `performance.now()` avec environ 0,3 à 1,1 ms d’écart; les retards plus grands observés auparavant provenaient de l’injection tactile CDP et non du routage en production. Aucun ajustement artificiel de timing n’a donc été appliqué. La branche chanceuse a été vérifiée avec un tirage déterministe de test à 0,005; ce n’est pas une observation aléatoire du 1 %.
+
+
+## Direction artistique — précision confirmée le 28 novembre 2026
+
+L’utilisateur confirme que Cendreval se place dans le thème **dark fantasy gothique**. Cette confirmation fixe l’ambiance générale et complète les références de genre déjà notées.
+
+Elle ne détermine pas encore le traitement graphique exact : palette, degré de stylisation, motifs architecturaux précis, matériaux finaux, silhouette du chevalier et apparence détaillée des créatures restent à préciser. Les références servent à inspirer une œuvre originale; ne pas reprendre les personnages, cartes ou compositions d’un autre jeu.

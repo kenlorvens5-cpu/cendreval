@@ -82,6 +82,7 @@ function boot(): void {
         if (game.mode === 'playing') pause()
         else if (game.mode === 'paused') resume()
       }
+      if (input.consume('interact') && game.mode === 'playing') game.interact()
       if (game.mode === 'playing') game.step(dt)
     },
     render: (_alpha, frameSeconds) => {
