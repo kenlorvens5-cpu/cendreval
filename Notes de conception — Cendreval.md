@@ -210,3 +210,15 @@ Ces choix de réglage restent provisoires. Aucun modèle final, portrait final, 
 - La machine de combat pure, le catalogue des zones, les règles de vie/impureté/prière/prêtre, le blockout et les réglages temporaires ont des tests Vitest. À la vérification du 27 novembre 2026, `pnpm typecheck`, `pnpm test` (95 tests) et `pnpm build` réussissent; `git diff --check` réussit aussi. Le serveur Preview retourne HTTP 200. Le script `pnpm smoke` du starter utilise encore des sélecteurs/scènes d’un autre jeu et n’a pas été exécuté comme preuve pour Cendreval.
 - Ces validations techniques ne remplacent pas les critères de bêta encore ouverts ni l’acceptation tactile sur un appareil réel.
 - Diagnostic du 26 novembre 2026 : un coup ordinaire au prêtre faisait passer sa vie interne de 100 à 99,8 points de pourcentage, mais l’étiquette arrondie à l’entier affichait encore « 100 % ». L’affichage et sa valeur ARIA exposent maintenant une décimale; le réglage provisoire de dégâts ordinaires reste inchangé. Les événements `attack` et `tap` émis dans la page utilisaient le même `performance.now()` avec environ 0,3 à 1,1 ms d’écart; les retards plus grands observés auparavant provenaient de l’injection tactile CDP et non du routage en production. Aucun ajustement artificiel de timing n’a donc été appliqué. La branche chanceuse a été vérifiée avec un tirage déterministe de test à 0,005; ce n’est pas une observation aléatoire du 1 %.
+
+
+## Direction artistique et contraintes Android — choix confirmés (28 novembre 2026)
+
+- Le moodboard fourni par l’utilisateur sert de référence pour les personnages, les proportions, les paysages et le traitement visuel. Il inspire les créations de Cendreval sans imposer de copier les personnages ou décors représentés.
+- La direction choisie est une dark fantasy médiévale et gothique, très sombre, plus réaliste dans les proportions et cinématographique dans l’éclairage et la composition, avec du gore.
+- Les références à Dark Souls sont des repères de genre et de proportions; l’univers, les personnages, les lieux et les symboles restent originaux à Cendreval.
+- Le visage du chevalier reste entièrement caché sous un heaume fermé.
+- Le jeu cible Android. Les formes, les ennemis et leurs attaques doivent rester lisibles sur petit écran et le niveau de détail doit respecter les limites de performance d’un appareil mobile.
+- La caméra de jeu garde la vue 3D isométrique fixe déjà choisie. Le traitement cinématographique passe par les lumières, les silhouettes, les décors et les poses, sans changer la caméra de gameplay.
+- La flamme bénie de l’épée demeure le point lumineux chaud de référence dans les scènes sombres.
+- Les caractéristiques déjà confirmées restent applicables : yeux et veines noirs chez les bêtes contaminées, créatures des catacombes d’apparence enfantine effrayées par la flamme, prêtre en robe blanche tachée de sang avec yeux rouges et dents pointues.
