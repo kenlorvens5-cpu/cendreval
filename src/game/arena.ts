@@ -9,7 +9,6 @@ const IRON = new THREE.MeshStandardMaterial({ color: '#514039', roughness: 0.82,
 const ASH = new THREE.MeshStandardMaterial({ color: '#81746b', roughness: 0.98 })
 const EMBER = new THREE.MeshStandardMaterial({ color: '#e16239', emissive: '#9b281b', emissiveIntensity: 1.2, roughness: 0.6 })
 const ROOM_TONES = ['#1b171a', '#19181f', '#201713', '#201a15']
-const TILE_GLOW = ['#6d3829', '#34394c', '#64432b', '#77603d']
 
 function seeded(seed: number): () => number {
   let x = seed >>> 0
@@ -157,3 +156,4 @@ export function createArenaLighting(scene: THREE.Scene): void {
   fill.position.set(0, 5, -2)
   scene.add(fill)
 }
+

@@ -124,21 +124,6 @@ export function buildVillageBlockout(): VillageBlockout {
     return mesh
   }
 
-  const addBlocker = (
-    x: number,
-    z: number,
-    width: number,
-    depth: number,
-    padding = 0,
-  ): void => {
-    blockers.push({
-      minX: x - width / 2 - padding,
-      maxX: x + width / 2 + padding,
-      minZ: z - depth / 2 - padding,
-      maxZ: z + depth / 2 + padding,
-    })
-  }
-
   // ---------------------------------------------------------------------------
   // Ground
   // ---------------------------------------------------------------------------
@@ -892,3 +877,4 @@ export const VILLAGE_BOUNDS = {
   minZ: -13.8,
   maxZ: 13.8,
 }
+

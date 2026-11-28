@@ -453,7 +453,7 @@ export class Game {
     this.dodgeInvulnerableUntil = now + BETA_TUNING.player.dodgeInvulnerabilityMs
   }
 
-  private receiveDamage(amount: number, source: 'enemy' | 'priest'): void {
+  receiveDamage(amount: number, source: 'enemy' | 'priest'): void {
     const now = performance.now()
     const from = source === 'priest'
       ? this.priestMesh?.position ?? this.playerPosition
@@ -471,7 +471,13 @@ export class Game {
     }
   }
 
-  private hurtPlayer(amount: number, from: THREE.Vector3, now: number, knockbackDistance = BETA_TUNING.enemy.knockbackDistance, staggerSeconds = 0): void {
+  private hurtPlayer(
+    amount: number,
+    from: THREE.Vector3,
+    now: number,
+    knockbackDistance: number = BETA_TUNING.enemy.knockbackDistance,
+    staggerSeconds = 0,
+  ): void {
     if (now < this.dodgeInvulnerableUntil) return
     this.state = takeDamage(this.state, amount)
     const away = this.playerPosition.clone().sub(from).setY(0)
@@ -638,3 +644,4 @@ export class Game {
     this.messageUntil = performance.now() + 2600
   }
 }
+
