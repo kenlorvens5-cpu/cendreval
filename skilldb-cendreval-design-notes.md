@@ -16,3 +16,13 @@ Le catalogue présente 30 skills. La page `Game Design Philosophy` recommande d�
 `Narrative Design` insiste sur les indices spatiaux, les traces environnementales, la révélation par exploration, et un rythme qui alterne tension et repos. Certaines règles formulées par le skill ne doivent pas être imposées : choix de dialogues minimum, branches, ou interdiction de textes longs ne sont pas des décisions utilisateur. Cendreval doit rester sans voix, avec textes/dialogues et portrait 3D du chevalier comme décidé; préserver le récit et l’agence confirmés.
 
 Autres skills du catalogue à charger plus tard selon les tâches : `Game UI UX` pour HUD, sous-titres et gestes sur mobile; `Playtesting` pour retours de joueurs; `Game Balancing` pour calibrer combat, vie et impureté. Ils n’ont pas été chargés en détail dans cette sélection. Aucun skill n’a été installé; les contenus sont utilisés comme références de travail, subordonnées au cahier des charges utilisateur et aux règles WebDev/Three.js.
+
+
+## Mise à jour — skills de production Cendreval créées (28 novembre 2026)
+
+La mention « Aucun skill n’a été installé » ci-dessus décrivait l’état au 26 novembre 2026. Le 28 novembre 2026, deux skills Codex spécifiques à Cendreval ont été créées et installées dans le profil utilisateur :
+
+- `cendreval-art-direction` : analyse des références, distinction entre choix confirmés/inférences/questions ouvertes, langage visuel gothique original et règles de cohérence.
+- `cendreval-mobile-assets` : création et optimisation des personnages/décors 3D pour Android et la caméra isométrique fixe; elle s’appuie sur la skill de direction artistique au lieu de redéfinir le canon.
+
+Les skills SkillDB citées dans le texte d’origine restent des références de conception; elles n’ont pas été copiées ni installées. Les deux nouvelles skills spécifiques au projet sont des instructions locales Codex, pas des règles qui remplacent les choix directs de l’utilisateur.
