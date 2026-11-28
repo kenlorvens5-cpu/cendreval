@@ -328,11 +328,18 @@ export class Game {
   }
 
   private updateEnemies(dt: number, now: number): void {
-    for (const enemy of this.enemies.values()) {
-      if (enemy.zone !== this.state.zone || !enemy.root.visible) continue
+    const nearby = [...this.enemies.values()]
+      .filter(enemy => enemy.zone === this.state.zone && enemy.root.visible)
+      .sort((a, b) => a.root.position.distanceTo(this.playerPosition) - b.root.position.distanceTo(this.playerPosition))
+    let concurrentAttacks = nearby.filter(enemy =>
+      enemy.combat.phase === 'telegraphing' || enemy.combat.phase === 'attacking').length
+
+    for (const enemy of nearby) {
       const distance = enemy.root.position.distanceTo(this.playerPosition)
-      if (enemy.combat.phase === 'waiting' && distance <= BETA_TUNING.enemy.aggroDistance) {
+      if (enemy.combat.phase === 'waiting' && distance <= BETA_TUNING.enemy.aggroDistance
+        && concurrentAttacks < BETA_TUNING.enemy.maxConcurrentAttacks) {
         enemy.combat = beginEnemyTelegraph(enemy.combat, now, BETA_TUNING.enemy.combat)
+        concurrentAttacks += 1
       }
       const previous = enemy.combat
       enemy.combat = advanceEnemyCombat(enemy.combat, now, BETA_TUNING.enemy.combat)
@@ -362,9 +369,11 @@ export class Game {
       const targets = [...this.enemies.values()]
         .filter(enemy => enemy.zone === this.state.zone)
         .sort((a, b) => a.root.position.distanceTo(this.playerPosition) - b.root.position.distanceTo(this.playerPosition))
-      const enemy = command.action === 'attack'
-        ? targets.find(item => item.root.position.distanceTo(this.playerPosition) <= BETA_TUNING.enemy.hitDistance)
-        : targets.find(item => item.combat.incomingAttackWindow !== null)
+      const enemy = command.targetId
+        ? targets.find(item => item.spawn.id === command.targetId)
+        : command.action === 'attack'
+          ? targets.find(item => item.root.position.distanceTo(this.playerPosition) <= BETA_TUNING.enemy.hitDistance)
+          : targets.find(item => item.combat.incomingAttackWindow !== null)
       if (!enemy) continue
       const resolution = resolveCombatCommand(enemy.combat, { ...command, at: Math.max(command.at, enemy.combat.updatedAt) }, BETA_TUNING.enemy.combat)
       enemy.combat = resolution.state
