@@ -47,7 +47,6 @@ type EnemyRuntime = {
   attackOrigin: THREE.Vector3 | null
   attackDirection: THREE.Vector3 | null
 }
-}
 
 type PotRuntime = { id: string; zone: ZoneId; root: THREE.Group }
 type DodgeState = { direction: THREE.Vector3; remaining: number }
@@ -128,6 +127,11 @@ export class Game {
     this.player.position.copy(this.zones.get('village')!.entry)
     this.player.rotation.set(0, 0, 0)
     this.playerDodge = null
+    const priestSpawn = this.zones.get('catacombs')!.priestPosition!
+    this.priest.position.copy(priestSpawn)
+    this.priestHealthBar.position.copy(priestSpawn)
+    this.priestHealthBar.position.y += 0.1
+    this.updatePriestHealthBar()
     this.priest.visible = false
     this.priestHealthBar.visible = false
     this.mode = 'playing'
@@ -310,16 +314,17 @@ export class Game {
     root.position.copy(spawn.position)
     this.buildTemporaryEnemy(root, spawn.kind)
     this.zones.get(zone)!.group.add(root)
- this.enemies.push({
-  id: spawn.id,
-  zone,
-  kind: spawn.kind,
-  wave: spawn.wave,
-  root,
-  state: createEnemyCombatState(spawn.id, BETA_TUNING.enemy.health, performance.now()),
-  attackOrigin: null,
-  attackDirection: null,
-}) 
+    this.enemies.push({
+      id: spawn.id,
+      zone,
+      kind: spawn.kind,
+      wave: spawn.wave,
+      root,
+      state: createEnemyCombatState(spawn.id, BETA_TUNING.enemy.health, performance.now()),
+      attackOrigin: null,
+      attackDirection: null,
+    })
+  }
 
   private addPot(zone: ZoneId, id: string, position: THREE.Vector3): void {
     const root = new THREE.Group()
@@ -618,7 +623,20 @@ export class Game {
     const potCandidates = this.pots
       .filter(pot => pot.zone === this.state.zone && pot.root.visible && !this.state.brokenPotIds.includes(pot.id))
       .map(pot => ({ kind: 'pot' as const, entity: pot, distance: this.player.position.distanceTo(pot.root.position) }))
-    if (this.state.phase === 'priest') candidates.push({ kind: 'enemy', entity: { id: 'priest', zone: 'catacombs', kind: 'beast', wave: 0, root: this.priest, state: this.priestCombat! }, distance: this.player.position.distanceTo(this.priest.position) })
+    if (this.state.phase === 'priest') candidates.push({
+      kind: 'enemy',
+      entity: {
+        id: 'priest',
+        zone: 'catacombs',
+        kind: 'beast',
+        wave: 0,
+        root: this.priest,
+        state: this.priestCombat!,
+        attackOrigin: null,
+        attackDirection: null,
+      },
+      distance: this.player.position.distanceTo(this.priest.position),
+    })
     const nearestPot = potCandidates.filter(item => item.distance <= BETA_TUNING.pot.breakDistance).sort((a, b) => a.distance - b.distance)[0]
     const nearestEnemy = candidates.filter(item => item.distance <= BETA_TUNING.enemy.hitDistance).sort((a, b) => {
       const urgency = (phase: EnemyCombatState['phase'], endsAt: number | null) => phase === 'attacking'
@@ -717,7 +735,8 @@ export class Game {
       const result = resolveCombatCommand(previous, command, BETA_TUNING.priest.combat)
       this.resolveExpiredIncomingAttack('priest', previous, result.state, this.priest.position, BETA_TUNING.priest.attackDistance, BETA_TUNING.priest.baseAttackDamage, 'priest')
       this.priestCombat = result.state
-      if (result.status !== 'resolved' || result.reason !== 'enemy-hit') return false
+      // Finisher and counter resolve with their own reasons; every resolved attack is a landed hit.
+      if (result.status !== 'resolved') return false
       const lucky = recordKnightHit(this.state, Math.random())
       if (lucky.luckyHit) {
         this.state = lucky.state
@@ -730,6 +749,7 @@ export class Game {
         this.state = { ...lucky.state, priestHealth: Math.max(1, lucky.state.priestHealth - damage) }
         this.showStatus(command.hitKind === 'counter' ? 'Le contre spécial atteint le prêtre.' : command.hitKind === 'finisher' ? 'Le troisième coup atteint le prêtre.' : 'Le coup entame à peine la barre de vie du prêtre.')
       }
+      if (command.hitKind === 'finisher' || command.hitKind === 'counter') this.knockPriestBack()
       this.updatePriestHealthBar()
       this.refreshIncomingAttackWindow()
       return true
@@ -796,6 +816,20 @@ export class Game {
     direction.normalize().multiplyScalar(BETA_TUNING.priest.knockbackDistance)
     this.tryMove(direction.x, direction.z)
     this.respawnAnimation = BETA_TUNING.priest.knockbackAnimationSeconds
+  }
+
+  private knockPriestBack(): void {
+    const direction = this.priest.position.clone().sub(this.player.position).setY(0)
+    if (direction.lengthSq() < 0.01) direction.set(1, 0, 0)
+    direction.normalize().multiplyScalar(BETA_TUNING.enemy.knockbackDistance)
+    const bounds = this.zones.get('catacombs')!.bounds
+    const radius = BETA_TUNING.player.radius
+    const destination = this.priest.position.clone().add(direction)
+    destination.x = THREE.MathUtils.clamp(destination.x, bounds.minX + radius, bounds.maxX - radius)
+    destination.z = THREE.MathUtils.clamp(destination.z, bounds.minZ + radius, bounds.maxZ - radius)
+    const displacement = destination.sub(this.priest.position)
+    this.priest.position.add(displacement)
+    this.priestHealthBar.position.add(displacement)
   }
 
   private countNearbyEnemies(): number {
