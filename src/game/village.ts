@@ -124,6 +124,25 @@ export function buildVillageBlockout(): VillageBlockout {
     return mesh
   }
 
+  const addPathSegment = (
+    start: readonly [number, number],
+    end: readonly [number, number],
+    width: number,
+    name: string,
+  ): void => {
+    const dx = end[0] - start[0]
+    const dz = end[1] - start[1]
+    const length = Math.hypot(dx, dz)
+    const segment = addBox(
+      new THREE.BoxGeometry(length, 0.035, width),
+      dirtMaterial,
+      new THREE.Vector3((start[0] + end[0]) / 2, 0.006, (start[1] + end[1]) / 2),
+      { receiveShadow: true, name },
+    )
+    segment.rotation.y = -Math.atan2(dz, dx)
+    segment.castShadow = false
+  }
+
   // ---------------------------------------------------------------------------
   // Ground
   // ---------------------------------------------------------------------------
@@ -166,7 +185,7 @@ export function buildVillageBlockout(): VillageBlockout {
 
   for (let i = 0; i < plazaStoneCount; i += 1) {
     const angle = (i / plazaStoneCount) * Math.PI * 2
-    const radius = 4.35
+    const radius = 4.35 + Math.sin(i * 2.1) * 0.14
 
     const stone = new THREE.Mesh(
       new THREE.BoxGeometry(0.72, 0.08, 0.42),
@@ -179,7 +198,7 @@ export function buildVillageBlockout(): VillageBlockout {
       Math.sin(angle) * radius,
     )
 
-    stone.rotation.y = angle + Math.PI / 2
+    stone.rotation.y = angle + Math.PI / 2 + Math.sin(i * 1.7) * 0.09
     stone.receiveShadow = true
 
     group.add(stone)
@@ -239,6 +258,42 @@ export function buildVillageBlockout(): VillageBlockout {
 
   rightPath.castShadow = false
 
+  // A short alley curls back to the plaza; a longer eastern lane rejoins the
+  // road to the woods. Both branches remain walkable without changing blockers.
+  addPathSegment([-6.5, 7.2], [-3.35, 3.5], 2.0, 'village-short-alley-loop')
+  addPathSegment([14.0, 0.0], [14.0, -10.7], 2.25, 'village-peripheral-lane')
+  addPathSegment([14.0, -10.7], [1.8, -10.7], 2.2, 'village-peripheral-return')
+
+  // One instanced paving set gives the paths a hand-laid, uneven edge at low draw cost.
+  const routePaverPositions: ReadonlyArray<readonly [number, number]> = [
+    [-1.25, -3.1], [1.1, -4.8], [-0.35, -6.7], [0.85, -9.2],
+    [-5.65, 2.1], [-5.8, 4.2], [-5.35, 6.2], [-4.8, 5.0], [-4.1, 4.0],
+    [7.2, 0.1], [9.5, -0.1], [12.1, 0.2], [13.8, -2.0], [14.0, -4.4],
+    [13.8, -6.7], [13.6, -8.8], [11.8, -10.6], [9.4, -10.5],
+    [6.8, -10.8], [4.5, -10.6], [2.7, -10.7],
+  ]
+  const routePavers = new THREE.InstancedMesh(
+    new THREE.DodecahedronGeometry(0.38, 0),
+    new THREE.MeshStandardMaterial({ color: '#48433e', roughness: 1 }),
+    routePaverPositions.length,
+  )
+  const paverTransform = new THREE.Object3D()
+  routePaverPositions.forEach(([x, z], index) => {
+    paverTransform.position.set(x, 0.06, z)
+    paverTransform.rotation.set(0, (index * 1.71) % Math.PI, 0)
+    paverTransform.scale.set(
+      0.9 + (index % 3) * 0.08,
+      0.12,
+      0.78 + (index % 4) * 0.08,
+    )
+    paverTransform.updateMatrix()
+    routePavers.setMatrixAt(index, paverTransform.matrix)
+  })
+  routePavers.instanceMatrix.needsUpdate = true
+  routePavers.receiveShadow = true
+  routePavers.name = 'village-route-paving-instanced'
+  group.add(routePavers)
+
   // ---------------------------------------------------------------------------
   // House builder
   // ---------------------------------------------------------------------------
@@ -277,32 +332,57 @@ export function buildVillageBlockout(): VillageBlockout {
     lowerBand.receiveShadow = true
     house.add(lowerBand)
 
-    // Roof.
-    const roof = new THREE.Mesh(
-      new THREE.ConeGeometry(
-        Math.max(width, depth) * 0.78,
-        1.55,
-        4,
-      ),
-      roofMaterial,
-    )
+    // Steep paired roof planes and stone gables give the houses a grounded medieval silhouette.
+    const roofRise = 1.38
+    const roofHalfSpan = width * 0.55
+    const roofAngle = Math.atan2(roofRise, roofHalfSpan)
+    const roofSlopeLength = Math.hypot(roofHalfSpan, roofRise)
+    const roofDepth = depth + 0.5
+    const roofGeometry = new THREE.BoxGeometry(roofSlopeLength, 0.16, roofDepth)
 
-    roof.position.y = 3.72
-    roof.rotation.y = Math.PI / 4
-    roof.scale.z = depth / width
-    roof.castShadow = true
-    roof.receiveShadow = true
-    house.add(roof)
+    const roofLeft = new THREE.Mesh(roofGeometry, roofMaterial)
+    roofLeft.position.set(-roofHalfSpan / 2, 3.69, 0)
+    roofLeft.rotation.z = roofAngle
+    roofLeft.castShadow = true
+    roofLeft.receiveShadow = true
+    roofLeft.name = 'village-house-roof-left'
+    house.add(roofLeft)
 
-    // Roof edge.
-    const roofEdge = new THREE.Mesh(
-      new THREE.BoxGeometry(width * 0.95, 0.16, depth * 0.95),
+    const roofRight = new THREE.Mesh(roofGeometry, roofMaterial)
+    roofRight.position.set(roofHalfSpan / 2, 3.69, 0)
+    roofRight.rotation.z = -roofAngle
+    roofRight.castShadow = true
+    roofRight.receiveShadow = true
+    roofRight.name = 'village-house-roof-right'
+    house.add(roofRight)
+
+    const gableShape = new THREE.Shape()
+    gableShape.moveTo(-width / 2, 0)
+    gableShape.lineTo(width / 2, 0)
+    gableShape.lineTo(0, roofRise)
+    gableShape.closePath()
+    const gableGeometry = new THREE.ShapeGeometry(gableShape)
+
+    const frontGable = new THREE.Mesh(gableGeometry, stoneMaterial)
+    frontGable.position.set(0, 3, depth / 2 + 0.015)
+    frontGable.castShadow = true
+    frontGable.receiveShadow = true
+    house.add(frontGable)
+
+    const rearGable = new THREE.Mesh(gableGeometry, stoneMaterial)
+    rearGable.position.set(0, 3, -depth / 2 - 0.015)
+    rearGable.rotation.y = Math.PI
+    rearGable.castShadow = true
+    rearGable.receiveShadow = true
+    house.add(rearGable)
+
+    const ridgeBeam = new THREE.Mesh(
+      new THREE.BoxGeometry(0.18, 0.15, roofDepth + 0.12),
       roofEdgeMaterial,
     )
-
-    roofEdge.position.y = 3.05
-    roofEdge.castShadow = true
-    house.add(roofEdge)
+    ridgeBeam.position.y = 4.38
+    ridgeBeam.castShadow = true
+    house.add(ridgeBeam)
 
     // Door.
     const doorway = new THREE.Mesh(
@@ -317,6 +397,17 @@ export function buildVillageBlockout(): VillageBlockout {
     )
 
     house.add(doorway)
+
+    // The door leaf is left swung outward, making the abandoned interior read as open.
+    const openDoorLeaf = new THREE.Mesh(
+      new THREE.BoxGeometry(0.78, 1.72, 0.09),
+      woodDarkMaterial,
+    )
+    openDoorLeaf.position.set(width * 0.08 - 0.25, 0.88, depth / 2 + 0.12)
+    openDoorLeaf.rotation.y = -0.92
+    openDoorLeaf.castShadow = true
+    openDoorLeaf.name = 'village-open-door-leaf'
+    house.add(openDoorLeaf)
 
     // Wooden door frame.
     const doorFrameLeft = new THREE.Mesh(

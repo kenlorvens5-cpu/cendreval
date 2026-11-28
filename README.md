@@ -8,10 +8,11 @@ La caméra de jeu est fixe en 3D isométrique. Android est la cible : les contr�
 
 ```bash
 pnpm install
-pnpm dev      # http://localhost:5173
-pnpm build    # typecheck + production build + JS/font budgets + total-size report
-pnpm test     # unit tests (rules, save, i18n, level)
-pnpm smoke    # after build: headless browser playthrough + screenshots in shots/
+pnpm dev         # Vite development server: http://localhost:5173
+pnpm typecheck   # TypeScript check only
+pnpm test        # Vitest tests for combat, zones, rules, input, UI and saves
+pnpm build       # typecheck + production build + JS/font budgets + bundle report
+pnpm preview     # serve the production build: http://localhost:4173
 ```
 
 ## Layout
@@ -48,8 +49,8 @@ pnpm smoke    # after build: headless browser playthrough + screenshots in shots
   shadows, skewed buttons, notched panels. Menus must stay keyboard/gamepad navigable
   (`data-nav` on focusable controls).
 - **Colliders come from the helpers** in `physics.ts` with the same sizes as the meshes.
-- Keep `npm run build` within the JS/font budgets (`scripts/check-size.mjs`) and `npm run smoke` green.
-  Total game asset size is reported without a hard limit.
+- Keep `pnpm build` within the JS/font budgets (`check-size.mjs`). The script also reports the
+  compressed transfer size; there is no aggregate game-asset size limit.
 
 ## Controls
 
