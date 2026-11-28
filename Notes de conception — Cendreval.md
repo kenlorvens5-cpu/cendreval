@@ -270,4 +270,5 @@ Pour la mise en scène, l’échelle peut se lire par la silhouette, la comparai
 - **Durée confirmée :** le parcours principal de la bêta, combats obligatoires compris, vise 45 à 60 minutes. La difficulté peut modifier la durée réelle des affrontements.
 - **Exploration facultative confirmée :** les détours doivent ajouter environ 10 à 15 minutes à une exploration complète.
 - **Chemins confirmés :** varier les tracés et prévoir un mélange de petits détours et de branches plus longues. Le plan doit respecter les retours entre zones déjà visitées et les accès liés aux quêtes déjà décrits dans ces notes.
-- **Répartition provisoire, à valider :** estimation actuelle par parcours principal : village 8 à 12 minutes, bois 18 à 24 minutes, église 6 à 8 minutes, catacombes 13 à 16 minutes. Les rapports de surface entre zones restent des propositions de conception, pas des choix confirmés.
+- **Durées provisoires par zone :** estimation actuelle du parcours principal : village 8 à 12 minutes, bois 18 à 24 minutes, église 6 à 8 minutes, catacombes 13 à 16 minutes. À ajuster pendant le prototypage.
+- **Rapports de surface confirmés :** village 1×; bois 2 à 2,5×; église environ 0,7×; catacombes environ 1,2× la surface jouable du village. Il s’agit de proportions relatives; les dimensions en mètres restent à déterminer à partir de l’échelle du chevalier et de la caméra.
