@@ -28,6 +28,7 @@ Vite sert le jeu sur le port 5173. `pnpm build` vérifie les types, construit `d
 
 - Le TODO mis à jour et les notes de conception sont la source des choix confirmés. Garder le PDF source et son contenu.
 - Ne pas inventer de récit, de comportement final, de visuel final ou de commandes de combat non confirmés. Les réglages non décidés restent provisoires dans `src/game/beta-tuning.ts`.
+- La direction générale confirmée est dark fantasy gothique. Le traitement graphique exact reste à préciser dans les notes de conception et le TODO.
 - Le chevalier commence sur la place d’un village désert. Les 25 bêtes apparaissent progressivement en six vagues; la route vers les bois s’ouvre après leur défaite.
 - Les quatre zones sont reliées et revisitable : village, bois, église et catacombes. L’orientation mobile est paysage.
 - Sur mobile, le joystick gauche déplace le chevalier. Un tap attaque ou tente une parade pendant la fenêtre ennemie; un swipe directionnel esquive.
