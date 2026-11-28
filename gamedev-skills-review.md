@@ -40,3 +40,36 @@ Le cours montre un puzzle d’aventure à la première personne dans l’éditeu
 3. Les espaces de combat restent lisibles depuis la caméra et laissent de la place aux actions déjà confirmées.
 4. Les indices de progression et les pots de soin sont visibles sans masquer les ennemis ni leur télégraphie.
 5. Le parcours critique et les variantes réellement accessibles sont joués avant toute production d’art final.
+
+
+## Ressources visuelles et licences pour la création
+
+Ces ressources sont des bibliothèques d’assets et des points de départ pour comparer des silhouettes, matériaux et proportions. Elles ne fixent pas le style final de Cendreval. Priorité aux fichiers **glTF/GLB**, qui s’intègrent le plus directement au runtime Three.js.
+
+### Kits 3D pour le blockout et les essais de style
+
+- [Medieval Village MegaKit — Quaternius](https://quaternius.com/packs/medievalvillagemegakit.html) : plus de 300 pièces modulaires de village; la fiche propose glTF et indique CC0. Utile pour tester rapidement façades, rues et silhouettes depuis la caméra isométrique.
+- [Fantasy Props MegaKit — Quaternius](https://quaternius.com/packs/fantasypropsmegakit.html) : plus de 200 accessoires médiévaux (outils, armes, livres, potions, mobilier, pots à casser); faible nombre de polygones, quatre jeux de textures partagés, glTF; la fiche indique CC0.
+- [Bestiary — Dungeon Monsters Kit — Quaternius](https://quaternius.com/packs/bestiarydungeonmonsterskit.html) : sept créatures humanoïdes riggées, trois variantes de couleur et fichiers GLB/glTF. Cette fiche indique la licence QAL : elle autorise l’usage dans un jeu commercial sans attribution, mais interdit de revendre ou redistribuer les fichiers d’assets eux-mêmes. Bon candidat pour tester l’échelle et les animations; pas une définition des bêtes de Cendreval.
+- [Ultimate Modular Ruins Pack — Quaternius](https://quaternius.com/packs/ultimatemodularruins.html) : 90 pièces de ruines/donjons; formats FBX, OBJ et Blend, sans glTF indiqué sur la fiche. À garder comme référence de silhouettes ou à convertir dans Blender avant une intégration Three.js.
+
+Les licences peuvent varier d’un pack Quaternius à l’autre; conserver la fiche et la licence affichées pour chaque téléchargement. Les pages des deux MegaKits ci-dessus indiquent CC0, tandis que la fiche Bestiary renvoie à QAL.
+
+### Matériaux, sols et éclairage
+
+- [Poly Haven](https://polyhaven.com/) fournit modèles 3D, textures PBR et HDRI sous CC0, pour usage commercial sans attribution obligatoire. Sa [licence](https://polyhaven.com/license) autorise aussi la redistribution des fichiers.
+- [ambientCG](https://ambientcg.com/) fournit matériaux PBR, HDRI et modèles sous CC0; sa [licence officielle](https://docs.ambientcg.com/license/) autorise la modification et l’inclusion des fichiers dans un jeu, y compris commercial.
+- [Ground 036 — ambientCG](https://ambientcg.com/a/Ground036) est un exemple de surface terre/boue, avec cartes JPG/PNG de 1K à 8K. Pour la première intégration web, commencer en 1K ou 2K et vérifier le poids des cartes avant de les ajouter au bundle.
+
+Ces banques sont particulièrement utiles pour faire des essais de sol et de lumière. Leurs rendus photogrammétriques peuvent paraître plus réalistes que le style stylisé envisagé; les utiliser comme références ou prototypes jusqu’au choix de direction artistique.
+
+### Rig et animations humaines
+
+- [Mixamo — FAQ Adobe](https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html) indique un accès gratuit avec Adobe ID et l’utilisation des personnages/animations dans des jeux personnels et commerciaux. L’auto-rig est destiné aux humanoïdes bipèdes; il ne convient pas aux animaux. La FAQ date de 2021 : revérifier les conditions en vigueur au moment d’un téléchargement. Pour Cendreval, cette piste concerne le chevalier seulement après définition confirmée de son apparence.
+
+### Ordre conseillé pour Cendreval
+
+1. Comparer d’abord les silhouettes et les proportions avec les kits village/props, en vue isométrique et comme placeholders.
+2. Garder les créatures et le chevalier provisoires tant que leurs détails visuels restent ouverts dans le TODO.
+3. Choisir ensuite une palette et des matériaux pour le village, les bois et les catacombes; limiter les résolutions et le nombre de jeux de textures pour le chargement navigateur.
+4. Intégrer uniquement les assets retenus, en gardant la licence et la provenance dans le dépôt. Les références servent à guider un univers original, sans reprendre les personnages, cartes ou compositions d’une œuvre existante.
