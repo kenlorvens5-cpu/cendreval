@@ -264,3 +264,10 @@ Ces règles guident la production, mais ne remplacent pas une vérification sur 
 L’utilisateur confirme que certaines créatures gigantesques font partie du décor et de l’atmosphère sans être automatiquement des ennemis à combattre. Exemples confirmés : un squelette de dragon géant intégré au paysage et des formes monstrueuses que l’on aperçoit dans les forêts.
 
 Pour la mise en scène, l’échelle peut se lire par la silhouette, la comparaison avec les arbres et le chevalier, l’occlusion par la végétation ou le relief, et la profondeur atmosphérique. Ce sont des recommandations visuelles pour adapter l’idée au jeu isométrique Android, pas de nouveaux faits de lore. L’espèce des formes forestières, leur hostilité, leurs mouvements, leur interaction et leur rôle dans le récit restent à définir. Distinguer visuellement ces présences du décor des ennemis actifs et des chemins de combat; ne pas décider automatiquement qu’elles sont des boss, des combats ou des éléments interactifs. La référence à la citadelle-dragon du moodboard ne fixe pas leur apparence exacte.
+
+## Taille et exploration de la carte — choix confirmé le 28 novembre 2026
+
+- **Durée confirmée :** le parcours principal de la bêta, combats obligatoires compris, vise 45 à 60 minutes. La difficulté peut modifier la durée réelle des affrontements.
+- **Exploration facultative confirmée :** les détours doivent ajouter environ 10 à 15 minutes à une exploration complète.
+- **Chemins confirmés :** varier les tracés et prévoir un mélange de petits détours et de branches plus longues. Le plan doit respecter les retours entre zones déjà visitées et les accès liés aux quêtes déjà décrits dans ces notes.
+- **Répartition provisoire, à valider :** estimation actuelle par parcours principal : village 8 à 12 minutes, bois 18 à 24 minutes, église 6 à 8 minutes, catacombes 13 à 16 minutes. Les rapports de surface entre zones restent des propositions de conception, pas des choix confirmés.
