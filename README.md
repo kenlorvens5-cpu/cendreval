@@ -1,8 +1,10 @@
-# game-3d starter (three.js + Rapier)
+# Cendreval — prototype mobile isométrique
 
-A complete, small 3D game — **Sky Cores**: run, jump and dash across floating islands to collect
-every energy core before the clock runs out, avoiding patrol drones. It exists to be *changed*:
-the engine layer is fixed scaffolding, the game layer is the part you rewrite.
+Cendreval est un jeu solo d’action et d’exploration en dark fantasy médiévale. La première partie suit un chevalier dans un village désert, les bois, une vieille église et ses catacombes.
+
+Ce dépôt a commencé avec un starter technique Three.js + Rapier dont l’exemple s’appelait *Sky Cores*. Sky Cores n’est pas le jeu ni la direction artistique de Cendreval : ses îles flottantes, noyaux d’énergie et drones sont du contenu de démonstration. Les notes de conception et le TODO de Cendreval font foi pour l’histoire, le gameplay et la direction artistique.
+
+La caméra de jeu est fixe en 3D isométrique. Android est la cible : les contrôles, la lisibilité et les performances mobiles guident les choix de production.
 
 ```bash
 pnpm install
@@ -51,9 +53,9 @@ pnpm smoke    # after build: headless browser playthrough + screenshots in shots
 
 ## Controls
 
-Keyboard/mouse: WASD move, mouse look (click to capture), Space jump (hold = higher), Shift
-sprint, F or left click dash, Esc pause. Gamepad: left stick, right stick, A jump, X/RB dash,
-LB sprint, Start pause. Touch: left-side stick, right-side drag to look, JUMP / DASH buttons.
+Android / tactile: joystick virtuel à gauche pour se déplacer; tap pour attaquer hors d’une attaque ennemie ou tenter une parade pendant sa fenêtre d’attaque; swipe directionnel pour esquiver. La caméra de gameplay reste fixe en vue isométrique.
+
+Les commandes clavier héritées sont conservées pour le prototype. Les gestes tactiles et leur mapping décrits dans les notes de conception sont la référence pour l’expérience mobile.
 
 ## Credits
 
