@@ -44,7 +44,7 @@ Le cours montre un puzzle d’aventure à la première personne dans l’éditeu
 
 ## Ressources visuelles et licences pour la création
 
-Ces ressources sont des bibliothèques d’assets et des points de départ pour comparer des silhouettes, matériaux et proportions. Elles ne fixent pas le style final de Cendreval. Priorité aux fichiers **glTF/GLB**, qui s’intègrent le plus directement au runtime Three.js.
+La direction générale confirmée de Cendreval est **dark fantasy gothique**. Ces ressources servent à comparer silhouettes, matériaux et proportions dans cette ambiance; elles ne fixent pas encore le traitement graphique exact (palette, niveau de stylisation et détails des personnages). Priorité aux fichiers **glTF/GLB**, qui s’intègrent le plus directement au runtime Three.js.
 
 ### Kits 3D pour le blockout et les essais de style
 
@@ -61,7 +61,7 @@ Les licences peuvent varier d’un pack Quaternius à l’autre; conserver la fi
 - [ambientCG](https://ambientcg.com/) fournit matériaux PBR, HDRI et modèles sous CC0; sa [licence officielle](https://docs.ambientcg.com/license/) autorise la modification et l’inclusion des fichiers dans un jeu, y compris commercial.
 - [Ground 036 — ambientCG](https://ambientcg.com/a/Ground036) est un exemple de surface terre/boue, avec cartes JPG/PNG de 1K à 8K. Pour la première intégration web, commencer en 1K ou 2K et vérifier le poids des cartes avant de les ajouter au bundle.
 
-Ces banques sont particulièrement utiles pour faire des essais de sol et de lumière. Leurs rendus photogrammétriques peuvent paraître plus réalistes que le style stylisé envisagé; les utiliser comme références ou prototypes jusqu’au choix de direction artistique.
+Ces banques sont particulièrement utiles pour faire des essais de sols et de lumière gothiques. Leurs rendus photogrammétriques peuvent tirer vers le réalisme; tester leur rendu dans l’ambiance dark fantasy gothique et les harmoniser avant de les retenir.
 
 ### Rig et animations humaines
 
@@ -73,3 +73,16 @@ Ces banques sont particulièrement utiles pour faire des essais de sol et de lum
 2. Garder les créatures et le chevalier provisoires tant que leurs détails visuels restent ouverts dans le TODO.
 3. Choisir ensuite une palette et des matériaux pour le village, les bois et les catacombes; limiter les résolutions et le nombre de jeux de textures pour le chargement navigateur.
 4. Intégrer uniquement les assets retenus, en gardant la licence et la provenance dans le dépôt. Les références servent à guider un univers original, sans reprendre les personnages, cartes ou compositions d’une œuvre existante.
+
+
+## Ressources ciblées — dark fantasy gothique
+
+La direction générale gothique est confirmée. Les fiches suivantes correspondent plus directement aux lieux et à l’ambiance de Cendreval que les kits médiévaux génériques ci-dessus.
+
+- [Gothic Frontier — Monastery & Wilderness](https://huitemade.itch.io/gothic-frontier-monastery-wilderness) : 462 assets statiques, dont modules de monastère, forêt, arbres brisés, village en ruine partielle, vitraux abîmés, bougies, statues et accessoires. GLB et glTF; environ 278 MB pour le pack complet, avec une démo de 30 MB. Licence indiquée : jeu commercial ou non commercial, modification permise, attribution facultative; redistribution des assets réutilisables seuls interdite. La fiche signale une création assistée par IA.
+- [Gothic Frontier — Crypts, Catacombs & Chapels](https://huitemade.itch.io/gothic-frontier-crypts-catacombs-chapels) : 175 pièces de cryptes, catacombes, chapelles et cimetières; murs modulaires, niches, voûtes, sarcophages, autels, bancs, grilles et bougies. GLB/glTF; environ 193 MB, démo gratuite de 13 MB. La licence et la déclaration d’assistance IA suivent la même fiche de série.
+- [Gothic Frontier — Village & Homesteads](https://huitemade.itch.io/gothic-frontier-village-homesteads) : maisons, rues, ateliers et accessoires usés/réparés, avec une palette sobre; GLB/glTF; démo gratuite de 21 MB. Fiche orientée vers des villages dark fantasy et jeux isométriques. Le pack complet est volumineux (473–474 MB), donc la démo est le meilleur premier essai.
+- [PSX Church & Graveyard — Lowbit Lab](https://lowbitlab.itch.io/psx-church-graveyard) : 90 modèles GLB, dont église, clocher, vitraux, chandelles, cryptes et pierres tombales; atlas de texture 128×128 et look PS1 marqué. Six modèles sont disponibles en échantillon gratuit. La licence autorise les jeux commerciaux, mais interdit la redistribution des fichiers source.
+- [Rustic Stone Wall — Poly Haven](https://polyhaven.com/a/rustic_stone_wall) : surface PBR CC0 pour tester des murs de pierre usés. Les cartes montent jusqu’à 8K; commencer par 1K/2K pour les essais web.
+
+Les prix promotionnels changent; aucun prix n’est conservé comme décision de production. Les packs Gothic Frontier et PSX Church ont un look low-poly/PS1 plus précis que la seule confirmation « dark fantasy gothique ». Utiliser leurs démos pour comparer la direction, sans mélanger leurs traitements visuels avant d’avoir validé une cohérence pour Cendreval.
