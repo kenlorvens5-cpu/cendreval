@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import type { ZoneId } from './rules'
 import { ZONE_CATALOG, ZONE_LINKS } from './zone-catalog'
 import { buildVillageBlockout, VILLAGE_BOUNDS, type Blocker } from './village'
+import { getSurfaceMaps } from './surface-textures'
 
 export type BlockoutBounds = { minX: number; maxX: number; minZ: number; maxZ: number }
 export type PlaceholderEnemyKind = 'beast' | 'child-creature'
@@ -67,7 +68,7 @@ function addGround(group: THREE.Group, width: number, depth: number, mat: THREE.
 
 function addPortal(group: THREE.Group, at: Point): void {
   const marker = new THREE.Group()
-  const stone = material('#514b44')
+  const stone = material('#c5bba9', getSurfaceMaps('slate', 1, 1))
   const outerArch = new THREE.Shape()
   outerArch.moveTo(-1.25, 0)
   outerArch.lineTo(-1.25, 1.72)
@@ -109,14 +110,15 @@ function addPortal(group: THREE.Group, at: Point): void {
 }
 
 function addPillar(group: THREE.Group, x: number, z: number, blockers: Blocker[], height = 4): void {
-  const pillar = mesh(new THREE.CylinderGeometry(0.42, 0.52, height, 8), material('#4d4943'), [x, height / 2, z])
+  const pillar = mesh(new THREE.CylinderGeometry(0.42, 0.52, height, 8), material('#c4baaa', getSurfaceMaps('stone', 2, 2)), [x, height / 2, z])
   group.add(pillar)
   blockers.push({ minX: x - 0.62, maxX: x + 0.62, minZ: z - 0.62, maxZ: z + 0.62 })
 }
 
 function addDragonRemains(group: THREE.Group): void {
-  const bone = material('#a49b8a')
-  const skullBone = material('#b7aa95')
+  const boneSurface = getSurfaceMaps('bone', 2, 2)
+  const bone = material('#fff2da', boneSurface)
+  const skullBone = material('#fff1d6', boneSurface)
   const socket = new THREE.MeshStandardMaterial({ color: '#100f0e', roughness: 1 })
   const skeleton = new THREE.Group()
   skeleton.name = 'woods-dragon-remains-environment-only'
@@ -141,7 +143,7 @@ function addDragonRemains(group: THREE.Group): void {
     vertebra.scale.set(1, 1 + (index % 3) * 0.05, 1)
     vertebra.updateMatrix()
     ribs.setMatrixAt(index, vertebra.matrix)
-    ribs.setColorAt(index, new THREE.Color(index % 3 === 0 ? '#898273' : '#a09785'))
+    ribs.setColorAt(index, new THREE.Color(index % 3 === 0 ? '#d1c4b0' : '#e0d3be'))
   }
   for (let index = 0; index < 10; index += 1) {
     vertebra.position.set(0, 1.5 + (index % 2) * 0.06, -4.55 + index * 0.91)
@@ -199,8 +201,8 @@ function addDragonRemains(group: THREE.Group): void {
 }
 
 function buildWoods(group: THREE.Group, blockers: Blocker[]): void {
-  addGround(group, 28, 42, material('#30312d'))
-  group.add(mesh(new THREE.BoxGeometry(4.2, 0.035, 39), material('#49453d'), [0, 0.012, 0]))
+  addGround(group, 28, 42, material('#f5e9d3', getSurfaceMaps('soil', 8, 12)))
+  group.add(mesh(new THREE.BoxGeometry(4.2, 0.035, 39), material('#fff0d4', getSurfaceMaps('path', 2, 18)), [0, 0.012, 0]))
   const trees: Point[] = [
     [-11, 0, -16], [-8, 0, -11], [-12, 0, -5], [-9, 0, 3], [-12, 0, 12],
     [10, 0, -17], [12, 0, -9], [9, 0, -2], [12, 0, 7], [9, 0, 15],
@@ -209,8 +211,8 @@ function buildWoods(group: THREE.Group, blockers: Blocker[]): void {
     [13, 0, -14], [13, 0, -3], [11, 0, 4], [13, 0, 12],
     [-7, 0, -3], [7, 0, -5], [-4.5, 0, 7], [4.5, 0, 10],
   ]
-  const bark = material('#39332d')
-  const canopy = material('#252723')
+  const bark = material('#f3dfc3', getSurfaceMaps('bark', 2, 1))
+  const canopy = material('#e2dfc7', getSurfaceMaps('canopy', 3, 2))
   const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2, 0.32, 3.1, 6), bark, trees.length)
   const crowns = new THREE.InstancedMesh(new THREE.ConeGeometry(1.2, 2.8, 6), canopy, trees.length)
   const roots = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.32, 0.72, 0.5, 6), bark, trees.length)
@@ -258,7 +260,7 @@ function buildWoods(group: THREE.Group, blockers: Blocker[]): void {
     [7, 0, -19], [5, 0, -16], [10, 0, -12], [6, 0, -8], [11, 0, -4], [5, 0, 0],
     [8, 0, 4], [5.5, 0, 8], [10, 0, 12], [6, 0, 18],
   ]
-  const thornMaterial = material('#494137')
+  const thornMaterial = material('#dac7aa', getSurfaceMaps('bark', 2, 1))
   const thorns = new THREE.InstancedMesh(
     new THREE.CylinderGeometry(0.035, 0.075, 1.15, 5),
     thornMaterial,
@@ -275,7 +277,7 @@ function buildWoods(group: THREE.Group, blockers: Blocker[]): void {
       thornTransform.scale.set(0.82 + (siteIndex % 3) * 0.12, 0.75 + (branch % 3) * 0.18, 0.82 + (branch % 2) * 0.12)
       thornTransform.updateMatrix()
       thorns.setMatrixAt(thornIndex, thornTransform.matrix)
-      thorns.setColorAt(thornIndex, new THREE.Color(branch % 2 === 0 ? '#51483d' : '#39352f'))
+      thorns.setColorAt(thornIndex, new THREE.Color(branch % 2 === 0 ? '#d4c2a5' : '#b2a38d'))
       thornIndex += 1
     }
   })
@@ -294,7 +296,7 @@ function buildWoods(group: THREE.Group, blockers: Blocker[]): void {
   ]
   const rocks = new THREE.InstancedMesh(
     new THREE.DodecahedronGeometry(0.52, 0),
-    material('#4b4842'),
+    material('#f0e5d2', getSurfaceMaps('stone', 1, 1)),
     rockSites.length,
   )
   rockSites.forEach(([x, , z], index) => {
@@ -303,7 +305,7 @@ function buildWoods(group: THREE.Group, blockers: Blocker[]): void {
     transform.scale.set(0.75 + (index % 4) * 0.12, 0.4 + (index % 3) * 0.16, 0.65 + (index % 2) * 0.2)
     transform.updateMatrix()
     rocks.setMatrixAt(index, transform.matrix)
-    rocks.setColorAt(index, new THREE.Color(index % 3 === 0 ? '#565148' : '#45433e'))
+    rocks.setColorAt(index, new THREE.Color(index % 3 === 0 ? '#d5cbb9' : '#b6ad9e'))
   })
   rocks.instanceMatrix.needsUpdate = true
   if (rocks.instanceColor) rocks.instanceColor.needsUpdate = true
@@ -327,7 +329,7 @@ function buildWoods(group: THREE.Group, blockers: Blocker[]): void {
     transform.scale.set(0.8 + (index % 3) * 0.16, 0.7 + (index % 2) * 0.2, 0.8 + (index % 2) * 0.14)
     transform.updateMatrix()
     fallenLogs.setMatrixAt(index, transform.matrix)
-    fallenLogs.setColorAt(index, new THREE.Color(index % 2 === 0 ? '#55463a' : '#40382f'))
+    fallenLogs.setColorAt(index, new THREE.Color(index % 2 === 0 ? '#d4bea1' : '#b9a58c'))
   })
   fallenLogs.instanceMatrix.needsUpdate = true
   if (fallenLogs.instanceColor) fallenLogs.instanceColor.needsUpdate = true
@@ -345,8 +347,8 @@ function buildWoods(group: THREE.Group, blockers: Blocker[]): void {
 }
 
 function buildChurch(group: THREE.Group, blockers: Blocker[]): void {
-  const stone = material('#514d47')
-  addGround(group, 24, 30, material('#4a4640'))
+  const stone = material('#e7ddce', getSurfaceMaps('stone', 4, 2))
+  addGround(group, 24, 30, material('#ddd0ba', getSurfaceMaps('slate', 5, 6)))
   // Low side walls leave the nave legible while keeping the doorway traversable.
   for (const x of [-10.5, 10.5]) {
     group.add(mesh(new THREE.BoxGeometry(1, 4.3, 28), stone, [x, 2.1, 0]))
@@ -375,8 +377,8 @@ function buildChurch(group: THREE.Group, blockers: Blocker[]): void {
 }
 
 function buildCatacombs(group: THREE.Group, blockers: Blocker[]): void {
-  const stone = material('#3d3b38')
-  addGround(group, 22, 36, material('#343330'))
+  const stone = material('#e0d8cd', getSurfaceMaps('stone', 4, 2))
+  addGround(group, 22, 36, material('#d8cebf', getSurfaceMaps('slate', 5, 7)))
   for (const x of [-9.5, 9.5]) {
     group.add(mesh(new THREE.BoxGeometry(1, 4, 34), stone, [x, 2, 0]))
     blockers.push({ minX: x - 0.55, maxX: x + 0.55, minZ: -17, maxZ: 17 })
