@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 
-export type SurfaceKind = 'soil' | 'path' | 'stone' | 'bark' | 'canopy' | 'slate' | 'bone'
+export type SurfaceKind = 'soil' | 'path' | 'stone' | 'bark' | 'canopy' | 'slate' | 'bone' | 'blood' | 'clay' | 'iron' | 'leather' | 'hide' | 'cloth'
 export type SurfaceMaps = { map: THREE.DataTexture; normalMap: THREE.DataTexture }
 
 const SIZE = 128
@@ -44,6 +44,10 @@ function heightAt(kind: SurfaceKind, u: number, v: number): number {
   }
   if (kind === 'canopy') return 0.52 + broad * 0.32 + (periodicNoise(u, v, 17) - 0.5) * 0.16
   if (kind === 'path') return 0.5 + broad * 0.26 + (periodicNoise(u, v, 64) - 0.5) * 0.08
+  if (kind === 'iron') return 0.5 + broad * 0.04 + Math.sin(TAU * (u * 21 + v * 0.35)) * 0.025
+  if (kind === 'cloth') return 0.5 + broad * 0.12 + Math.sin(TAU * (u * 32 + v * 0.2)) * 0.035
+  if (kind === 'blood') return 0.48 + broad * 0.42 + (periodicNoise(u, v, 11) - 0.5) * 0.18
+  if (kind === 'hide') return 0.5 + broad * 0.24 + (periodicNoise(u, v, 23) - 0.5) * 0.14
   return 0.5 + broad * (kind === 'bone' ? 0.13 : 0.2)
 }
 
@@ -58,6 +62,12 @@ function albedoAt(kind: SurfaceKind, u: number, v: number, height: number): [num
     canopy: [53, 63, 48],
     slate: [98, 94, 86],
     bone: [153, 145, 128],
+    blood: [56, 19, 18],
+    clay: [111, 75, 55],
+    iron: [108, 104, 97],
+    leather: [83, 53, 37],
+    hide: [92, 80, 67],
+    cloth: [116, 108, 94],
   }
   const base = palettes[kind]
   let color: [number, number, number] = [base[0] + variation, base[1] + variation, base[2] + variation]
@@ -77,6 +87,19 @@ function albedoAt(kind: SurfaceKind, u: number, v: number, height: number): [num
   if (kind === 'bark') {
     const groove = Math.sin(TAU * (u * 13 + Math.sin(TAU * v * 2) * 0.08))
     if (groove > 0.78) color = [color[0] * 0.6, color[1] * 0.6, color[2] * 0.6]
+  }
+  if (kind === 'blood') {
+    const clot = periodicNoise(u, v, 7) + periodicNoise(u, v, 19) * 0.35
+    color = clot > 0.58 ? [76 + fine * 0.7, 18 + fine * 0.2, 16 + fine * 0.15] : [35 + fine * 0.25, 9, 10]
+  }
+  if (kind === 'iron') {
+    const scratch = Math.sin(TAU * (u * 21 + v * 0.35))
+    if (scratch > 0.94) color = [color[0] * 1.25, color[1] * 1.25, color[2] * 1.25]
+  }
+  if (kind === 'hide' || kind === 'leather') {
+    const pore = periodicNoise(u, v, 43)
+    const scale = pore > 0.82 ? 0.72 : 1
+    color = [color[0] * scale, color[1] * scale, color[2] * scale]
   }
   return color.map(channel => Math.max(0, Math.min(255, channel))) as [number, number, number]
 }
