@@ -205,6 +205,9 @@ function buildWoods(group: THREE.Group, blockers: Blocker[]): void {
     [-11, 0, -16], [-8, 0, -11], [-12, 0, -5], [-9, 0, 3], [-12, 0, 12],
     [10, 0, -17], [12, 0, -9], [9, 0, -2], [12, 0, 7], [9, 0, 15],
     [-5, 0, -17], [5, 0, -12], [-6, 0, 11], [5, 0, 16],
+    [-13, 0, -10], [-13, 0, 0], [-11, 0, 7], [-9, 0, 17],
+    [13, 0, -14], [13, 0, -3], [11, 0, 4], [13, 0, 12],
+    [-7, 0, -3], [7, 0, -5], [-4.5, 0, 7], [4.5, 0, 10],
   ]
   const bark = material('#39332d')
   const canopy = material('#252723')
@@ -247,6 +250,92 @@ function buildWoods(group: THREE.Group, blockers: Blocker[]): void {
   crowns.name = 'woods-instanced-canopy'
   roots.name = 'woods-instanced-root-flare'
   group.add(trunks, crowns, roots)
+
+  // Dense edge undergrowth gives the trail depth while leaving its combat lane open.
+  const brushSites: Point[] = [
+    [-7, 0, -19], [-5, 0, -15], [-10, 0, -13], [-6, 0, -8], [-11, 0, -3], [-5, 0, 1],
+    [-8, 0, 5], [-5.5, 0, 9], [-10, 0, 13], [-6, 0, 18],
+    [7, 0, -19], [5, 0, -16], [10, 0, -12], [6, 0, -8], [11, 0, -4], [5, 0, 0],
+    [8, 0, 4], [5.5, 0, 8], [10, 0, 12], [6, 0, 18],
+  ]
+  const thornMaterial = material('#494137')
+  const thorns = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(0.035, 0.075, 1.15, 5),
+    thornMaterial,
+    brushSites.length * 5,
+  )
+  const thornTransform = new THREE.Object3D()
+  let thornIndex = 0
+  brushSites.forEach(([x, , z], siteIndex) => {
+    for (let branch = 0; branch < 5; branch += 1) {
+      const angle = branch * 2.4 + siteIndex * 0.73
+      const lean = 0.28 + (branch % 3) * 0.18
+      thornTransform.position.set(x + Math.cos(angle) * 0.18, 0.46 + (branch % 2) * 0.08, z + Math.sin(angle) * 0.18)
+      thornTransform.rotation.set(Math.sin(angle) * lean, angle, Math.cos(angle) * lean)
+      thornTransform.scale.set(0.82 + (siteIndex % 3) * 0.12, 0.75 + (branch % 3) * 0.18, 0.82 + (branch % 2) * 0.12)
+      thornTransform.updateMatrix()
+      thorns.setMatrixAt(thornIndex, thornTransform.matrix)
+      thorns.setColorAt(thornIndex, new THREE.Color(branch % 2 === 0 ? '#51483d' : '#39352f'))
+      thornIndex += 1
+    }
+  })
+  thorns.instanceMatrix.needsUpdate = true
+  if (thorns.instanceColor) thorns.instanceColor.needsUpdate = true
+  thorns.castShadow = true
+  thorns.receiveShadow = true
+  thorns.name = 'woods-instanced-dead-thorn-understory'
+  group.add(thorns)
+
+  const rockSites: Point[] = [
+    [-5.8, 0, -18], [-9.2, 0, -15], [-4.4, 0, -12], [-12.2, 0, -8], [-6.2, 0, -5], [-10.5, 0, -1],
+    [-4.7, 0, 3], [-8.2, 0, 8], [-11.5, 0, 11], [-5.2, 0, 15], [-8.4, 0, 19],
+    [5.8, 0, -18], [9.2, 0, -15], [4.4, 0, -12], [12.2, 0, -8], [6.2, 0, -5], [10.5, 0, -1],
+    [4.7, 0, 3], [8.2, 0, 8], [11.5, 0, 11], [5.2, 0, 15], [8.4, 0, 19],
+  ]
+  const rocks = new THREE.InstancedMesh(
+    new THREE.DodecahedronGeometry(0.52, 0),
+    material('#4b4842'),
+    rockSites.length,
+  )
+  rockSites.forEach(([x, , z], index) => {
+    transform.position.set(x, 0.15 + (index % 3) * 0.035, z)
+    transform.rotation.set(index * 0.37, index * 0.71, index * 0.23)
+    transform.scale.set(0.75 + (index % 4) * 0.12, 0.4 + (index % 3) * 0.16, 0.65 + (index % 2) * 0.2)
+    transform.updateMatrix()
+    rocks.setMatrixAt(index, transform.matrix)
+    rocks.setColorAt(index, new THREE.Color(index % 3 === 0 ? '#565148' : '#45433e'))
+  })
+  rocks.instanceMatrix.needsUpdate = true
+  if (rocks.instanceColor) rocks.instanceColor.needsUpdate = true
+  rocks.castShadow = true
+  rocks.receiveShadow = true
+  rocks.name = 'woods-instanced-scree-rocks'
+  group.add(rocks)
+
+  const fallenLogSites: ReadonlyArray<readonly [number, number, number]> = [
+    [-9.5, -16, -0.42], [-5.4, -12.4, 0.8], [-11, -7, -0.3], [-6.2, -3.1, 0.35],
+    [9.7, -14.3, 0.54], [6, -9.8, -0.65], [10.4, 2.8, 0.28], [6.1, 13.4, -0.5],
+  ]
+  const fallenLogs = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(0.2, 0.28, 3.2, 7),
+    bark,
+    fallenLogSites.length,
+  )
+  fallenLogSites.forEach(([x, z, yaw], index) => {
+    transform.position.set(x, 0.27, z)
+    transform.rotation.set(Math.PI / 2 + (index % 2) * 0.12, yaw, index % 3 === 0 ? 0.12 : -0.08)
+    transform.scale.set(0.8 + (index % 3) * 0.16, 0.7 + (index % 2) * 0.2, 0.8 + (index % 2) * 0.14)
+    transform.updateMatrix()
+    fallenLogs.setMatrixAt(index, transform.matrix)
+    fallenLogs.setColorAt(index, new THREE.Color(index % 2 === 0 ? '#55463a' : '#40382f'))
+  })
+  fallenLogs.instanceMatrix.needsUpdate = true
+  if (fallenLogs.instanceColor) fallenLogs.instanceColor.needsUpdate = true
+  fallenLogs.castShadow = true
+  fallenLogs.receiveShadow = true
+  fallenLogs.name = 'woods-instanced-fallen-trunks'
+  group.add(fallenLogs)
+
   // Blood tracks carry the already-confirmed route deeper into the dark wood.
   for (const [x, z] of [[-0.4, 8], [0.25, 2], [0.1, -5], [-0.2, -12]] as const) {
     const stain = mesh(new THREE.CircleGeometry(0.27, 8), material('#4e2421'), [x, 0.028, z])
