@@ -50,6 +50,40 @@ type EnemyRuntime = {
 
 type PotRuntime = { id: string; zone: ZoneId; root: THREE.Group }
 type DodgeState = { direction: THREE.Vector3; remaining: number }
+type ZoneAtmosphere = {
+  background: string
+  fog: string
+  fogNear: number
+  fogFar: number
+  hemisphereSky: string
+  hemisphereGround: string
+  hemisphereIntensity: number
+  keyColor: string
+  keyIntensity: number
+}
+
+const ZONE_ATMOSPHERES: Record<ZoneId, ZoneAtmosphere> = {
+  village: {
+    background: '#171614', fog: '#211f1c', fogNear: 30, fogFar: 70,
+    hemisphereSky: '#c2bbb0', hemisphereGround: '#292521', hemisphereIntensity: 1.25,
+    keyColor: '#d5c9b7', keyIntensity: 1.45,
+  },
+  woods: {
+    background: '#0d1211', fog: '#151a19', fogNear: 12, fogFar: 48,
+    hemisphereSky: '#8797a0', hemisphereGround: '#171916', hemisphereIntensity: 0.92,
+    keyColor: '#aebac4', keyIntensity: 1.08,
+  },
+  church: {
+    background: '#151413', fog: '#1d1b18', fogNear: 18, fogFar: 58,
+    hemisphereSky: '#a7a198', hemisphereGround: '#201d1a', hemisphereIntensity: 1.02,
+    keyColor: '#c9c2b6', keyIntensity: 1.28,
+  },
+  catacombs: {
+    background: '#09090b', fog: '#100f12', fogNear: 6, fogFar: 34,
+    hemisphereSky: '#788394', hemisphereGround: '#141212', hemisphereIntensity: 0.72,
+    keyColor: '#9aa3b3', keyIntensity: 0.92,
+  },
+}
 
 /**
  * Playable beta blockout. The scene meshes and all numerical values remain replaceable; this
@@ -69,6 +103,8 @@ export class Game {
   private readonly priest = new THREE.Group()
   private readonly priestHealthBar = new THREE.Group()
   private readonly hemisphere: THREE.HemisphereLight
+  private readonly keyLight: THREE.DirectionalLight
+  private atmosphere = ZONE_ATMOSPHERES.village
   private readonly blockersForActiveZone: () => ZoneBlockout
   private attackWindowSink: AttackWindowSink = () => undefined
   private activeAttackerId: string | null = null
@@ -90,10 +126,11 @@ export class Game {
     this.scene.fog = new THREE.Fog('#211f1c', 30, 70)
     this.hemisphere = new THREE.HemisphereLight('#c2bbb0', '#292521', 1.25)
     this.scene.add(this.hemisphere)
-    const sun = new THREE.DirectionalLight('#d5c9b7', 1.45)
-    sun.position.set(-8, 15, 8)
-    sun.castShadow = true
-    this.scene.add(sun, sun.target)
+    this.keyLight = new THREE.DirectionalLight('#d5c9b7', 1.45)
+    this.keyLight.position.set(-8, 15, 8)
+    this.keyLight.castShadow = true
+    this.scene.add(this.keyLight, this.keyLight.target)
+    this.applyZoneAtmosphere('village')
 
     for (const id of ZONE_IDS) {
       const blockout = buildZoneBlockout(id)
@@ -856,10 +893,29 @@ export class Game {
     else if (this.state.phase === 'exploration') this.state = changeImpurity(this.state, -BETA_TUNING.impurity.recoveryPerSecond * dt)
   }
 
+  private applyZoneAtmosphere(zone: ZoneId): void {
+    const atmosphere = ZONE_ATMOSPHERES[zone]
+    this.atmosphere = atmosphere
+    if (this.scene.background instanceof THREE.Color) this.scene.background.set(atmosphere.background)
+    else this.scene.background = new THREE.Color(atmosphere.background)
+    if (this.scene.fog instanceof THREE.Fog) {
+      this.scene.fog.color.set(atmosphere.fog)
+      this.scene.fog.near = atmosphere.fogNear
+      this.scene.fog.far = atmosphere.fogFar
+    } else this.scene.fog = new THREE.Fog(atmosphere.fog, atmosphere.fogNear, atmosphere.fogFar)
+    this.hemisphere.color.set(atmosphere.hemisphereSky)
+    this.hemisphere.groundColor.set(atmosphere.hemisphereGround)
+    this.keyLight.color.set(atmosphere.keyColor)
+    this.keyLight.intensity = atmosphere.keyIntensity
+  }
+
   private updateImpurityPresentation(): void {
     const impurity = this.state.impurity
-    if (this.scene.fog instanceof THREE.Fog) this.scene.fog.far = 70 - impurity * 26
-    this.hemisphere.intensity = 1.25 - impurity * 0.38
+    if (this.scene.fog instanceof THREE.Fog) {
+      this.scene.fog.far = Math.max(this.atmosphere.fogNear + 12, this.atmosphere.fogFar - impurity * 26)
+    }
+    this.hemisphere.intensity = Math.max(0.35, this.atmosphere.hemisphereIntensity - impurity * 0.38)
+    this.keyLight.intensity = Math.max(this.atmosphere.keyIntensity * 0.55, this.atmosphere.keyIntensity - impurity * 0.32)
     if (impurity >= BETA_TUNING.impurity.highThreshold) {
       this.player.rotation.z = Math.sin(this.state.elapsed * 3.2) * 0.025
     } else this.player.rotation.z = 0
@@ -940,6 +996,7 @@ export class Game {
     this.zones.get(origin)!.group.visible = false
     this.zones.get(destination)!.group.visible = true
     this.state = enterZone(this.state, destination)
+    this.applyZoneAtmosphere(destination)
     const reverseExit = this.zones.get(destination)!.exits.find(exit => exit.destination === origin)
     if (reverseExit) {
       const towardInterior = new THREE.Vector3(-reverseExit.position.x, 0, -reverseExit.position.z)
