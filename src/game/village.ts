@@ -13,43 +13,6 @@ export type VillageBlockout = {
   blockers: Blocker[]
 }
 
-function makeMasonryTexture(): THREE.DataTexture {
-  const size = 128
-  const data = new Uint8Array(size * size * 4)
-  const hash = (x: number, y: number): number => {
-    const value = Math.sin(x * 127.1 + y * 311.7) * 43758.5453
-    return value - Math.floor(value)
-  }
-
-  for (let y = 0; y < size; y += 1) {
-    const row = Math.floor(y / 16)
-    for (let x = 0; x < size; x += 1) {
-      const offset = row % 2 === 0 ? 0 : 16
-      const brickX = (x + offset) % 32
-      const mortar = y % 16 < 2 || brickX < 2
-      const grain = hash(x, y)
-      const weathering = Math.sin(x * 0.09 + Math.sin(y * 0.13) * 2) * 5
-      const base = mortar ? 58 + grain * 15 : 112 + grain * 34 + weathering
-      const index = (y * size + x) * 4
-      data[index] = Math.max(0, Math.min(255, base * 1.03))
-      data[index + 1] = Math.max(0, Math.min(255, base * 0.99))
-      data[index + 2] = Math.max(0, Math.min(255, base * 0.93))
-      data[index + 3] = 255
-    }
-  }
-
-  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat)
-  texture.colorSpace = THREE.SRGBColorSpace
-  texture.wrapS = THREE.RepeatWrapping
-  texture.wrapT = THREE.RepeatWrapping
-  texture.repeat.set(4, 2)
-  texture.generateMipmaps = true
-  texture.minFilter = THREE.LinearMipmapLinearFilter
-  texture.magFilter = THREE.LinearFilter
-  texture.needsUpdate = true
-  return texture
-}
-
 /**
  * Cendreval — village d'ouverture.
  *
@@ -64,30 +27,27 @@ export function buildVillageBlockout(): VillageBlockout {
   // Materials
   // ---------------------------------------------------------------------------
 
-  const masonryTexture = makeMasonryTexture()
   const masonrySurface = getSurfaceMaps('stone', 4, 2)
   const slateSurface = getSurfaceMaps('slate', 5, 5)
   const woodSurface = getSurfaceMaps('bark', 2, 1)
-  const earthSurface = getSurfaceMaps('path', 4, 4)
+  const earthSurface = getSurfaceMaps('paving', 4, 4)
   const soilSurface = getSurfaceMaps('soil', 7, 6)
   const bloodSurface = getSurfaceMaps('blood', 1, 1)
   const groundMaterial = new THREE.MeshStandardMaterial({
-    color: '#eee4d1',
+    color: '#81786b',
     roughness: 1,
     ...soilSurface,
   })
   const stoneMaterial = new THREE.MeshStandardMaterial({
-    color: '#c8bcaa',
+    color: '#b8b2a6',
     roughness: 0.96,
-    map: masonryTexture,
-    normalMap: masonrySurface.normalMap,
+    ...masonrySurface,
   })
 
   const stoneDarkMaterial = new THREE.MeshStandardMaterial({
     color: '#827a70',
     roughness: 1,
-    map: masonryTexture,
-    normalMap: masonrySurface.normalMap,
+    ...masonrySurface,
   })
 
   const roofMaterial = new THREE.MeshStandardMaterial({
@@ -115,7 +75,7 @@ export function buildVillageBlockout(): VillageBlockout {
   })
 
   const roadMaterial = new THREE.MeshStandardMaterial({
-    color: '#efe2ca',
+    color: '#91897d',
     roughness: 1,
     ...earthSurface,
   })
@@ -236,9 +196,9 @@ export function buildVillageBlockout(): VillageBlockout {
 
   // Slightly irregular stones around the plaza.
   const plazaStoneMaterial = new THREE.MeshStandardMaterial({
-    color: '#e3d9c9',
+    color: '#9b9488',
     roughness: 1,
-    ...getSurfaceMaps('stone', 3, 2),
+    ...getSurfaceMaps('paving', 3, 2),
   })
 
   const plazaStoneCount = 18
@@ -1084,4 +1044,3 @@ export const VILLAGE_BOUNDS = {
   minZ: -13.8,
   maxZ: 13.8,
 }
-

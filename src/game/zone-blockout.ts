@@ -201,8 +201,8 @@ function addDragonRemains(group: THREE.Group): void {
 }
 
 function buildWoods(group: THREE.Group, blockers: Blocker[]): void {
-  addGround(group, 28, 42, material('#f5e9d3', getSurfaceMaps('soil', 8, 12)))
-  group.add(mesh(new THREE.BoxGeometry(4.2, 0.035, 39), material('#fff0d4', getSurfaceMaps('path', 2, 18)), [0, 0.012, 0]))
+  addGround(group, 28, 42, material('#776f61', getSurfaceMaps('forest', 8, 12)))
+  group.add(mesh(new THREE.BoxGeometry(4.2, 0.035, 39), material('#a39781', getSurfaceMaps('path', 2, 18)), [0, 0.012, 0]))
   const trees: Point[] = [
     [-11, 0, -16], [-8, 0, -11], [-12, 0, -5], [-9, 0, 3], [-12, 0, 12],
     [10, 0, -17], [12, 0, -9], [9, 0, -2], [12, 0, 7], [9, 0, 15],
@@ -519,4 +519,3 @@ export function buildZoneBlockout(zone: ZoneId): ZoneBlockout {
     priestPosition: zone === 'catacombs' ? new THREE.Vector3(0, 0, -12.6) : undefined,
   }
 }
-

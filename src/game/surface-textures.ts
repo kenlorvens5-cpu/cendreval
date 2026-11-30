@@ -1,11 +1,30 @@
 import * as THREE from 'three'
 
-export type SurfaceKind = 'soil' | 'path' | 'stone' | 'bark' | 'canopy' | 'slate' | 'bone' | 'blood' | 'clay' | 'iron' | 'leather' | 'hide' | 'cloth'
-export type SurfaceMaps = { map: THREE.DataTexture; normalMap: THREE.DataTexture }
+export type SurfaceKind = 'soil' | 'path' | 'forest' | 'paving' | 'stone' | 'bark' | 'canopy' | 'slate' | 'bone' | 'blood' | 'clay' | 'iron' | 'leather' | 'hide' | 'cloth'
+export type SurfaceMaps = { map: THREE.Texture; normalMap: THREE.Texture; roughnessMap?: THREE.Texture }
 
 const SIZE = 128
 const TAU = Math.PI * 2
 const cache = new Map<string, SurfaceMaps>()
+const textureLoader = new THREE.TextureLoader()
+
+const ASSET_SURFACES: Partial<Record<SurfaceKind, string>> = {
+  forest: 'forest',
+  paving: 'path',
+  stone: 'stone',
+}
+
+function loadAssetTexture(name: string, mapType: 'albedo' | 'normal' | 'roughness', color: boolean, repeatX: number, repeatY: number): THREE.Texture {
+  const texture = textureLoader.load(`/assets/textures/cendreval/${name}-${mapType}.jpg`)
+  texture.colorSpace = color ? THREE.SRGBColorSpace : THREE.NoColorSpace
+  texture.wrapS = THREE.RepeatWrapping
+  texture.wrapT = THREE.RepeatWrapping
+  texture.repeat.set(repeatX, repeatY)
+  texture.generateMipmaps = true
+  texture.minFilter = THREE.LinearMipmapLinearFilter
+  texture.magFilter = THREE.LinearFilter
+  return texture
+}
 
 function wrappedDistance(value: number): number {
   const local = value - Math.floor(value)
@@ -57,6 +76,8 @@ function albedoAt(kind: SurfaceKind, u: number, v: number, height: number): [num
   const palettes: Record<SurfaceKind, [number, number, number]> = {
     soil: [84, 77, 62],
     path: [127, 110, 87],
+    forest: [81, 75, 64],
+    paving: [110, 104, 96],
     stone: [120, 113, 102],
     bark: [101, 76, 54],
     canopy: [53, 63, 48],
@@ -123,6 +144,17 @@ export function getSurfaceMaps(kind: SurfaceKind, repeatX = 1, repeatY = 1): Sur
   const cached = cache.get(key)
   if (cached) return cached
 
+  const assetName = ASSET_SURFACES[kind]
+  if (assetName) {
+    const result: SurfaceMaps = {
+      map: loadAssetTexture(assetName, 'albedo', true, repeatX, repeatY),
+      normalMap: loadAssetTexture(assetName, 'normal', false, repeatX, repeatY),
+      roughnessMap: loadAssetTexture(assetName, 'roughness', false, repeatX, repeatY),
+    }
+    cache.set(key, result)
+    return result
+  }
+
   const albedo = new Uint8Array(SIZE * SIZE * 4)
   const normal = new Uint8Array(SIZE * SIZE * 4)
   const heights = new Float32Array(SIZE * SIZE)
@@ -163,4 +195,3 @@ export function getSurfaceMaps(kind: SurfaceKind, repeatX = 1, repeatY = 1): Sur
   cache.set(key, result)
   return result
 }
-
