@@ -115,8 +115,8 @@ function addPillar(group: THREE.Group, x: number, z: number, blockers: Blocker[]
 }
 
 function addDragonRemains(group: THREE.Group): void {
-  const bone = material('#716c62')
-  const skullBone = material('#817a6d')
+  const bone = material('#a49b8a')
+  const skullBone = material('#b7aa95')
   const socket = new THREE.MeshStandardMaterial({ color: '#100f0e', roughness: 1 })
   const skeleton = new THREE.Group()
   skeleton.name = 'woods-dragon-remains-environment-only'
@@ -141,7 +141,7 @@ function addDragonRemains(group: THREE.Group): void {
     vertebra.scale.set(1, 1 + (index % 3) * 0.05, 1)
     vertebra.updateMatrix()
     ribs.setMatrixAt(index, vertebra.matrix)
-    ribs.setColorAt(index, new THREE.Color(index % 3 === 0 ? '#666157' : '#746e62'))
+    ribs.setColorAt(index, new THREE.Color(index % 3 === 0 ? '#898273' : '#a09785'))
   }
   for (let index = 0; index < 10; index += 1) {
     vertebra.position.set(0, 1.5 + (index % 2) * 0.06, -4.55 + index * 0.91)
