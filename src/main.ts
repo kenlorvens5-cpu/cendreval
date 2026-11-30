@@ -67,6 +67,25 @@ function boot(): void {
     const action = combatInput.route(gesture)
     if (action) window.dispatchEvent(new CustomEvent<CombatActionCommand>(COMBAT_ACTION_EVENT, { detail: action }))
   })
+  // Desktop playtests use a left click in place of the mobile tap gesture.
+  canvas.addEventListener('pointerup', event => {
+    if (event.pointerType !== 'mouse' || event.button !== 0 || event.target !== canvas || game.mode !== 'playing') return
+    const action = combatInput.route({
+      kind: 'tap',
+      pointerId: event.pointerId,
+      startedAt: event.timeStamp,
+      endedAt: event.timeStamp,
+      startX: event.clientX,
+      startY: event.clientY,
+      endX: event.clientX,
+      endY: event.clientY,
+      deltaX: 0,
+      deltaY: 0,
+      distance: 0,
+      durationMs: 0,
+    })
+    if (action) window.dispatchEvent(new CustomEvent<CombatActionCommand>(COMBAT_ACTION_EVENT, { detail: action }))
+  })
   window.addEventListener(COMBAT_ACTION_EVENT, event => {
     game.handleCombatAction((event as CustomEvent<CombatActionCommand>).detail)
   })
