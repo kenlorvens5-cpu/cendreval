@@ -119,7 +119,7 @@ export class Ui {
           <p class="title-subtitle">Les Cendres du Serment</p>
           <p class="title-copy">Le village est désert. Les traces de sang s’éloignent de la place.</p>
           <button class="primary-button" data-action="start">Commencer l’enquête</button>
-          <p class="control-hint">Déplacement : joystick virtuel à gauche ou touches WASD. Tap : attaque, ou parade pendant l’attaque ennemie. Swipe : esquive. Approchez-vous des traces et appuyez sur le bouton d’interaction pour changer de zone.</p>
+          <p class="control-hint">Déplacement : joystick virtuel à gauche ou touches WASD. Clic gauche ou tap : attaque, ou parade pendant l’attaque ennemie. Swipe : esquive. Approchez-vous des traces et appuyez sur le bouton d’interaction pour changer de zone.</p>
         </div>
       </section>
 
