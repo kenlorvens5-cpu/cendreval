@@ -32,6 +32,7 @@ import {
 } from './rules'
 import { ZONE_IDS, getZonePassage } from './zone-catalog'
 import { buildZoneBlockout, type PlaceholderEnemySpawn, type ZoneBlockout } from './zone-blockout'
+import { getSurfaceMaps } from './surface-textures'
 import type { GestureDirection } from '../ui/gesture-recognizer'
 
 export type Mode = 'title' | 'playing' | 'paused' | 'wake'
@@ -367,8 +368,8 @@ export class Game {
     const root = new THREE.Group()
     root.name = id
     root.position.copy(position)
-    const clay = new THREE.MeshStandardMaterial({ color: '#645245', roughness: 1 })
-    const rim = new THREE.MeshStandardMaterial({ color: '#776555', roughness: 1 })
+    const clay = new THREE.MeshStandardMaterial({ color: '#645245', roughness: 1, ...getSurfaceMaps('clay', 2, 2) })
+    const rim = new THREE.MeshStandardMaterial({ color: '#776555', roughness: 1, ...getSurfaceMaps('clay', 2, 1) })
     const body = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.42, 0.68, 7), clay)
     body.position.y = 0.38
     const lip = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.07, 5, 12), rim)
@@ -382,7 +383,11 @@ export class Game {
 
   private buildTemporaryEnemy(root: THREE.Group, kind: PlaceholderEnemySpawn['kind']): void {
     const hide = new THREE.MeshStandardMaterial({ color: '#282622', roughness: 1 })
-    const bodyMat = new THREE.MeshStandardMaterial({ color: kind === 'beast' ? '#48413b' : '#514844', roughness: 0.96 })
+    const bodyMat = new THREE.MeshStandardMaterial({
+      color: kind === 'beast' ? '#48413b' : '#514844',
+      roughness: 0.96,
+      ...getSurfaceMaps(kind === 'beast' ? 'hide' : 'cloth', 1.5, 1.5),
+    })
     const eyeMat = new THREE.MeshStandardMaterial({ color: '#050505', emissive: '#120807', emissiveIntensity: 0.4 })
     const scale = kind === 'child-creature' ? 0.78 : 1
     const body = new THREE.Mesh(new THREE.IcosahedronGeometry(0.48 * scale, 1), bodyMat)
@@ -414,7 +419,10 @@ export class Game {
 
   /** Neutral geometric knight blockout; detailed armor, face and portrait remain for the art phase. */
   private buildTemporaryKnight(): void {
-    const armor = new THREE.MeshStandardMaterial({ color: '#77736d', roughness: 0.92, metalness: 0.08 })
+    const armor = new THREE.MeshStandardMaterial({
+      color: '#77736d', roughness: 0.92, metalness: 0.08, ...getSurfaceMaps('iron', 1.5, 1.5),
+    })
+    const leather = new THREE.MeshStandardMaterial({ color: '#49372d', roughness: 1, ...getSurfaceMaps('leather', 1, 1) })
     const shadow = new THREE.MeshBasicMaterial({ color: '#11100f', transparent: true, opacity: 0.35 })
     const flame = new THREE.MeshStandardMaterial({ color: '#f2a24f', emissive: '#f56b2a', emissiveIntensity: 1.2, roughness: 0.8 })
 
@@ -455,7 +463,7 @@ export class Game {
     const guard = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.07, 0.09), armor)
     guard.position.y = 0.05
     sword.add(guard)
-    const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.24, 6), armor)
+    const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.24, 6), leather)
     hilt.position.y = -0.1
     sword.add(hilt)
     const flameTip = new THREE.Mesh(new THREE.OctahedronGeometry(0.12, 0), flame)
@@ -469,8 +477,8 @@ export class Game {
   }
 
   private buildPriestPlaceholder(): void {
-    const robe = new THREE.MeshStandardMaterial({ color: '#b9b5aa', roughness: 1 })
-    const skin = new THREE.MeshStandardMaterial({ color: '#77706a', roughness: 1 })
+    const robe = new THREE.MeshStandardMaterial({ color: '#b9b5aa', roughness: 1, ...getSurfaceMaps('cloth', 2, 2) })
+    const skin = new THREE.MeshStandardMaterial({ color: '#77706a', roughness: 1, ...getSurfaceMaps('bone', 1, 1) })
     const red = new THREE.MeshStandardMaterial({ color: '#8d1110', emissive: '#6f0808', emissiveIntensity: 0.8 })
     const robeBody = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.72, 1.75, 7), robe)
     robeBody.position.y = 0.92
@@ -1013,3 +1021,4 @@ export class Game {
     this.statusUntil = performance.now() + durationMs
   }
 }
+
