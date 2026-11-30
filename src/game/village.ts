@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { getSurfaceMaps } from './surface-textures'
 
 export type Blocker = {
   minX: number
@@ -64,51 +65,64 @@ export function buildVillageBlockout(): VillageBlockout {
   // ---------------------------------------------------------------------------
 
   const groundMaterial = new THREE.MeshStandardMaterial({
-    color: '#34322f',
+    color: '#c9bfad',
     roughness: 1,
   })
 
   const masonryTexture = makeMasonryTexture()
+  const masonrySurface = getSurfaceMaps('stone', 4, 2)
+  const slateSurface = getSurfaceMaps('slate', 5, 5)
+  const woodSurface = getSurfaceMaps('bark', 2, 1)
+  const earthSurface = getSurfaceMaps('path', 4, 4)
+  const soilSurface = getSurfaceMaps('soil', 7, 6)
   const stoneMaterial = new THREE.MeshStandardMaterial({
     color: '#c8bcaa',
     roughness: 0.96,
     map: masonryTexture,
+    normalMap: masonrySurface.normalMap,
   })
 
   const stoneDarkMaterial = new THREE.MeshStandardMaterial({
     color: '#827a70',
     roughness: 1,
     map: masonryTexture,
+    normalMap: masonrySurface.normalMap,
   })
 
   const roofMaterial = new THREE.MeshStandardMaterial({
-    color: '#292725',
+    color: '#fff1dc',
     roughness: 1,
+    ...getSurfaceMaps('slate', 3, 5),
   })
 
   const roofEdgeMaterial = new THREE.MeshStandardMaterial({
-    color: '#1f1d1b',
+    color: '#8a8175',
     roughness: 1,
+    ...slateSurface,
   })
 
   const woodMaterial = new THREE.MeshStandardMaterial({
-    color: '#3b3029',
+    color: '#f3dfc3',
     roughness: 1,
+    ...woodSurface,
   })
 
   const woodDarkMaterial = new THREE.MeshStandardMaterial({
-    color: '#261f1b',
+    color: '#c2a98c',
     roughness: 1,
+    ...woodSurface,
   })
 
   const roadMaterial = new THREE.MeshStandardMaterial({
-    color: '#5a534b',
+    color: '#efe2ca',
     roughness: 1,
+    ...earthSurface,
   })
 
   const dirtMaterial = new THREE.MeshStandardMaterial({
-    color: '#433d37',
+    color: '#e1d0b7',
     roughness: 1,
+    ...soilSurface,
   })
 
   const darkMaterial = new THREE.MeshStandardMaterial({
