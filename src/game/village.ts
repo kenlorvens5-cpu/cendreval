@@ -64,17 +64,18 @@ export function buildVillageBlockout(): VillageBlockout {
   // Materials
   // ---------------------------------------------------------------------------
 
-  const groundMaterial = new THREE.MeshStandardMaterial({
-    color: '#c9bfad',
-    roughness: 1,
-  })
-
   const masonryTexture = makeMasonryTexture()
   const masonrySurface = getSurfaceMaps('stone', 4, 2)
   const slateSurface = getSurfaceMaps('slate', 5, 5)
   const woodSurface = getSurfaceMaps('bark', 2, 1)
   const earthSurface = getSurfaceMaps('path', 4, 4)
   const soilSurface = getSurfaceMaps('soil', 7, 6)
+  const bloodSurface = getSurfaceMaps('blood', 1, 1)
+  const groundMaterial = new THREE.MeshStandardMaterial({
+    color: '#eee4d1',
+    roughness: 1,
+    ...soilSurface,
+  })
   const stoneMaterial = new THREE.MeshStandardMaterial({
     color: '#c8bcaa',
     roughness: 0.96,
@@ -131,24 +132,28 @@ export function buildVillageBlockout(): VillageBlockout {
   })
 
   const glassMaterial = new THREE.MeshStandardMaterial({
-    color: '#202425',
-    roughness: 0.7,
+    color: '#6c7774',
+    roughness: 0.82,
     metalness: 0.05,
+    ...getSurfaceMaps('slate', 3, 3),
   })
 
   const bloodMaterial = new THREE.MeshStandardMaterial({
-    color: '#451b19',
-    roughness: 1,
+    color: '#d7b6a7',
+    roughness: 0.45,
+    ...bloodSurface,
   })
 
   const bloodDarkMaterial = new THREE.MeshStandardMaterial({
-    color: '#28100f',
-    roughness: 1,
+    color: '#8b5c55',
+    roughness: 0.76,
+    ...getSurfaceMaps('blood', 2, 2),
   })
 
   const mossMaterial = new THREE.MeshStandardMaterial({
-    color: '#272c24',
+    color: '#aeb59a',
     roughness: 1,
+    ...getSurfaceMaps('canopy', 2, 1),
   })
 
   // ---------------------------------------------------------------------------
@@ -231,8 +236,9 @@ export function buildVillageBlockout(): VillageBlockout {
 
   // Slightly irregular stones around the plaza.
   const plazaStoneMaterial = new THREE.MeshStandardMaterial({
-    color: '#4a4641',
+    color: '#e3d9c9',
     roughness: 1,
+    ...getSurfaceMaps('stone', 3, 2),
   })
 
   const plazaStoneCount = 18
@@ -328,7 +334,7 @@ export function buildVillageBlockout(): VillageBlockout {
   ]
   const routePavers = new THREE.InstancedMesh(
     new THREE.DodecahedronGeometry(0.38, 0),
-    new THREE.MeshStandardMaterial({ color: '#48433e', roughness: 1 }),
+    new THREE.MeshStandardMaterial({ color: '#d8cfbe', roughness: 1, ...getSurfaceMaps('stone', 2, 2) }),
     routePaverPositions.length,
   )
   const paverTransform = new THREE.Object3D()
@@ -612,12 +618,12 @@ export function buildVillageBlockout(): VillageBlockout {
     const shingleWidth = 0.5
     const shingleDepth = 0.12
     const shingleGeometry = new THREE.BoxGeometry(shingleLength, shingleDepth, shingleWidth)
-    const shingleMaterial = new THREE.MeshStandardMaterial({ color: '#62574d', roughness: 1 })
+    const shingleMaterial = new THREE.MeshStandardMaterial({ color: '#fff0d9', roughness: 1, ...slateSurface })
     const shingleColumns = Math.max(4, Math.floor(roofSlopeLength / shingleLength))
     const shingleRows = Math.max(4, Math.floor(roofDepth / shingleWidth))
     const shingles = new THREE.InstancedMesh(shingleGeometry, shingleMaterial, shingleColumns * shingleRows * 2)
     const shingle = new THREE.Object3D()
-    const slateTones = ['#403b37', '#4b4540', '#56504a', '#625950']
+    const slateTones = ['#cec2b0', '#b9ae9f', '#ddd2bf', '#c2b7a6']
     let shingleIndex = 0
     for (const side of [-1, 1]) {
       const slopeRotation = side < 0 ? roofAngle : Math.PI - roofAngle
