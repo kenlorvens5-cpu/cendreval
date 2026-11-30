@@ -12,6 +12,43 @@ export type VillageBlockout = {
   blockers: Blocker[]
 }
 
+function makeMasonryTexture(): THREE.DataTexture {
+  const size = 128
+  const data = new Uint8Array(size * size * 4)
+  const hash = (x: number, y: number): number => {
+    const value = Math.sin(x * 127.1 + y * 311.7) * 43758.5453
+    return value - Math.floor(value)
+  }
+
+  for (let y = 0; y < size; y += 1) {
+    const row = Math.floor(y / 16)
+    for (let x = 0; x < size; x += 1) {
+      const offset = row % 2 === 0 ? 0 : 16
+      const brickX = (x + offset) % 32
+      const mortar = y % 16 < 2 || brickX < 2
+      const grain = hash(x, y)
+      const weathering = Math.sin(x * 0.09 + Math.sin(y * 0.13) * 2) * 5
+      const base = mortar ? 58 + grain * 15 : 112 + grain * 34 + weathering
+      const index = (y * size + x) * 4
+      data[index] = Math.max(0, Math.min(255, base * 1.03))
+      data[index + 1] = Math.max(0, Math.min(255, base * 0.99))
+      data[index + 2] = Math.max(0, Math.min(255, base * 0.93))
+      data[index + 3] = 255
+    }
+  }
+
+  const texture = new THREE.DataTexture(data, size, size, THREE.RGBAFormat)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.wrapS = THREE.RepeatWrapping
+  texture.wrapT = THREE.RepeatWrapping
+  texture.repeat.set(4, 2)
+  texture.generateMipmaps = true
+  texture.minFilter = THREE.LinearMipmapLinearFilter
+  texture.magFilter = THREE.LinearFilter
+  texture.needsUpdate = true
+  return texture
+}
+
 /**
  * Cendreval — village d'ouverture.
  *
@@ -31,14 +68,17 @@ export function buildVillageBlockout(): VillageBlockout {
     roughness: 1,
   })
 
+  const masonryTexture = makeMasonryTexture()
   const stoneMaterial = new THREE.MeshStandardMaterial({
-    color: '#514d48',
+    color: '#c8bcaa',
     roughness: 0.96,
+    map: masonryTexture,
   })
 
   const stoneDarkMaterial = new THREE.MeshStandardMaterial({
-    color: '#3e3b38',
+    color: '#827a70',
     roughness: 1,
+    map: masonryTexture,
   })
 
   const roofMaterial = new THREE.MeshStandardMaterial({
@@ -448,45 +488,59 @@ export function buildVillageBlockout(): VillageBlockout {
       windowZ: number,
       rotationY: number,
     ): void => {
+      const outerArch = new THREE.Shape()
+      outerArch.moveTo(-0.5, -0.48)
+      outerArch.lineTo(-0.5, 0.14)
+      outerArch.quadraticCurveTo(-0.47, 0.66, 0, 0.91)
+      outerArch.quadraticCurveTo(0.47, 0.66, 0.5, 0.14)
+      outerArch.lineTo(0.5, -0.48)
+      outerArch.closePath()
+      const opening = new THREE.Path()
+      opening.moveTo(-0.35, -0.34)
+      opening.lineTo(-0.35, 0.15)
+      opening.quadraticCurveTo(-0.32, 0.5, 0, 0.69)
+      opening.quadraticCurveTo(0.32, 0.5, 0.35, 0.15)
+      opening.lineTo(0.35, -0.34)
+      opening.closePath()
+      outerArch.holes.push(opening)
+
       const frame = new THREE.Mesh(
-        new THREE.BoxGeometry(1.0, 0.95, 0.12),
+        new THREE.ExtrudeGeometry(outerArch, { depth: 0.14, bevelEnabled: true, bevelSegments: 1, bevelSize: 0.025, bevelThickness: 0.025, curveSegments: 6 }),
         woodDarkMaterial,
       )
-
       frame.position.set(windowX, 1.55, windowZ)
       frame.rotation.y = rotationY
       frame.castShadow = true
       house.add(frame)
 
-      const glass = new THREE.Mesh(
-        new THREE.BoxGeometry(0.72, 0.67, 0.04),
-        glassMaterial,
-      )
-
-      glass.position.set(
-        windowX,
-        1.55,
-        windowZ + (rotationY === 0 ? 0.07 : 0),
-      )
-
+      const glassShape = new THREE.Shape()
+      glassShape.moveTo(-0.34, -0.34)
+      glassShape.lineTo(-0.34, 0.15)
+      glassShape.quadraticCurveTo(-0.31, 0.49, 0, 0.67)
+      glassShape.quadraticCurveTo(0.31, 0.49, 0.34, 0.15)
+      glassShape.lineTo(0.34, -0.34)
+      glassShape.closePath()
+      const glass = new THREE.Mesh(new THREE.ShapeGeometry(glassShape, 6), glassMaterial)
+      const outward = Math.sign(windowZ) || 1
+      glass.position.set(windowX, 1.55, windowZ + outward * 0.085)
       glass.rotation.y = rotationY
       house.add(glass)
 
       const verticalBar = new THREE.Mesh(
-        new THREE.BoxGeometry(0.07, 0.72, 0.08),
+        new THREE.BoxGeometry(0.055, 0.74, 0.07),
         woodDarkMaterial,
       )
 
-      verticalBar.position.set(windowX, 1.55, windowZ + 0.1)
+      verticalBar.position.set(windowX, 1.57, windowZ + outward * 0.11)
       verticalBar.rotation.y = rotationY
       house.add(verticalBar)
 
       const horizontalBar = new THREE.Mesh(
-        new THREE.BoxGeometry(0.78, 0.07, 0.08),
+        new THREE.BoxGeometry(0.58, 0.055, 0.07),
         woodDarkMaterial,
       )
 
-      horizontalBar.position.set(windowX, 1.55, windowZ + 0.1)
+      horizontalBar.position.set(windowX, 1.43, windowZ + outward * 0.11)
       horizontalBar.rotation.y = rotationY
       house.add(horizontalBar)
     }
@@ -538,6 +592,48 @@ export function buildVillageBlockout(): VillageBlockout {
     chimney.castShadow = true
     chimney.receiveShadow = true
     house.add(chimney)
+
+    // Weathered slate shingles break up the plain roof planes while sharing one draw per house.
+    const shingleLength = 0.58
+    const shingleWidth = 0.5
+    const shingleDepth = 0.12
+    const shingleGeometry = new THREE.BoxGeometry(shingleLength, shingleDepth, shingleWidth)
+    const shingleMaterial = new THREE.MeshStandardMaterial({ color: '#62574d', roughness: 1 })
+    const shingleColumns = Math.max(4, Math.floor(roofSlopeLength / shingleLength))
+    const shingleRows = Math.max(4, Math.floor(roofDepth / shingleWidth))
+    const shingles = new THREE.InstancedMesh(shingleGeometry, shingleMaterial, shingleColumns * shingleRows * 2)
+    const shingle = new THREE.Object3D()
+    const slateTones = ['#403b37', '#4b4540', '#56504a', '#625950']
+    let shingleIndex = 0
+    for (const side of [-1, 1]) {
+      const slopeRotation = side < 0 ? roofAngle : Math.PI - roofAngle
+      for (let row = 0; row < shingleRows; row += 1) {
+        const courseOffset = (row % 2) * shingleLength * 0.5
+        for (let column = 0; column < shingleColumns; column += 1) {
+          const distanceAlongSlope = shingleLength * (column + 0.5) + courseOffset
+          if (distanceAlongSlope > roofSlopeLength - shingleLength * 0.48) continue
+          const eaveX = side < 0 ? -roofHalfSpan / 2 : roofHalfSpan / 2
+          shingle.position.set(
+            eaveX + side * Math.cos(roofAngle) * distanceAlongSlope,
+            3 + Math.sin(roofAngle) * distanceAlongSlope + shingleDepth * 0.72,
+            -roofDepth / 2 + (row + 0.5) * shingleWidth,
+          )
+          shingle.rotation.set(0, 0, slopeRotation)
+          shingle.scale.set(0.96 + (row % 3) * 0.025, 1, 0.94 + (column % 2) * 0.04)
+          shingle.updateMatrix()
+          shingles.setMatrixAt(shingleIndex, shingle.matrix)
+          shingles.setColorAt(shingleIndex, new THREE.Color(slateTones[(row * 3 + column + (side < 0 ? 0 : 1)) % slateTones.length]))
+          shingleIndex += 1
+        }
+      }
+    }
+    shingles.count = shingleIndex
+    shingles.instanceMatrix.needsUpdate = true
+    if (shingles.instanceColor) shingles.instanceColor.needsUpdate = true
+    shingles.castShadow = true
+    shingles.receiveShadow = true
+    shingles.name = 'village-house-weathered-slate-shingles'
+    house.add(shingles)
 
     // A little moss near the bottom of the wall.
     const moss = new THREE.Mesh(
@@ -968,3 +1064,4 @@ export const VILLAGE_BOUNDS = {
   minZ: -13.8,
   maxZ: 13.8,
 }
+
