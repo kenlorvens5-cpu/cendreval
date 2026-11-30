@@ -262,9 +262,9 @@ export function buildVillageBlockout(): VillageBlockout {
   leftPath.castShadow = false
 
   const rightPath = addBox(
-    new THREE.BoxGeometry(2.2, 0.035, 8.5),
+    new THREE.BoxGeometry(1.8, 0.035, 8.5),
     dirtMaterial,
-    new THREE.Vector3(6.4, 0.006, 3.2),
+    new THREE.Vector3(6.0, 0.006, 3.2),
     {
       receiveShadow: true,
       name: 'village-right-path',
