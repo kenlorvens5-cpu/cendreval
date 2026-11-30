@@ -68,19 +68,44 @@ function addGround(group: THREE.Group, width: number, depth: number, mat: THREE.
 function addPortal(group: THREE.Group, at: Point): void {
   const marker = new THREE.Group()
   const stone = material('#514b44')
-  const lintel = mesh(new THREE.BoxGeometry(2.3, 0.36, 0.5), stone, [0, 2.55, 0])
-  const left = mesh(new THREE.BoxGeometry(0.36, 2.55, 0.5), stone, [-0.96, 1.28, 0])
-  const right = mesh(new THREE.BoxGeometry(0.36, 2.55, 0.5), stone, [0.96, 1.28, 0])
-  marker.add(lintel, left, right)
+  const outerArch = new THREE.Shape()
+  outerArch.moveTo(-1.25, 0)
+  outerArch.lineTo(-1.25, 1.72)
+  outerArch.quadraticCurveTo(-1.25, 2.62, 0, 3.2)
+  outerArch.quadraticCurveTo(1.25, 2.62, 1.25, 1.72)
+  outerArch.lineTo(1.25, 0)
+  outerArch.closePath()
+
+  const opening = new THREE.Path()
+  opening.moveTo(-0.86, 0.02)
+  opening.lineTo(-0.86, 1.68)
+  opening.quadraticCurveTo(-0.86, 2.3, 0, 2.82)
+  opening.quadraticCurveTo(0.86, 2.3, 0.86, 1.68)
+  opening.lineTo(0.86, 0.02)
+  opening.closePath()
+  outerArch.holes.push(opening)
+
+  const frame = mesh(
+    new THREE.ExtrudeGeometry(outerArch, { depth: 0.5, bevelEnabled: true, bevelSegments: 1, bevelSize: 0.035, bevelThickness: 0.035, curveSegments: 8 }),
+    stone,
+    [0, 0, -0.25],
+  )
+  const darkOpening = new THREE.Shape()
+  darkOpening.moveTo(-0.84, 0.02)
+  darkOpening.lineTo(-0.84, 1.68)
+  darkOpening.quadraticCurveTo(-0.84, 2.3, 0, 2.8)
+  darkOpening.quadraticCurveTo(0.84, 2.3, 0.84, 1.68)
+  darkOpening.lineTo(0.84, 0.02)
+  darkOpening.closePath()
+  const interior = new THREE.Mesh(
+    new THREE.ShapeGeometry(darkOpening, 8),
+    new THREE.MeshBasicMaterial({ color: '#141312', side: THREE.DoubleSide }),
+  )
+  interior.position.z = -0.245
+  const keystone = mesh(new THREE.BoxGeometry(0.24, 0.38, 0.56), material('#625b50'), [0, 3.04, 0])
+  marker.add(frame, interior, keystone)
   marker.position.set(...at)
   group.add(marker)
-}
-
-function addTree(group: THREE.Group, x: number, z: number, blockers: Blocker[], scale = 1): void {
-  const trunk = mesh(new THREE.CylinderGeometry(0.2 * scale, 0.32 * scale, 3.1 * scale, 6), material('#39332d'), [x, 1.55 * scale, z])
-  const crown = mesh(new THREE.ConeGeometry(1.2 * scale, 2.8 * scale, 6), material('#252723'), [x, 4 * scale, z])
-  group.add(trunk, crown)
-  blockers.push({ minX: x - 0.48 * scale, maxX: x + 0.48 * scale, minZ: z - 0.48 * scale, maxZ: z + 0.48 * scale })
 }
 
 function addPillar(group: THREE.Group, x: number, z: number, blockers: Blocker[], height = 4): void {
@@ -97,7 +122,45 @@ function buildWoods(group: THREE.Group, blockers: Blocker[]): void {
     [10, 0, -17], [12, 0, -9], [9, 0, -2], [12, 0, 7], [9, 0, 15],
     [-5, 0, -17], [5, 0, -12], [-6, 0, 11], [5, 0, 16],
   ]
-  for (const [x, , z] of trees) addTree(group, x, z, blockers, 0.9 + Math.abs(x) / 40)
+  const bark = material('#39332d')
+  const canopy = material('#252723')
+  const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2, 0.32, 3.1, 6), bark, trees.length)
+  const crowns = new THREE.InstancedMesh(new THREE.ConeGeometry(1.2, 2.8, 6), canopy, trees.length)
+  const roots = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.32, 0.72, 0.5, 6), bark, trees.length)
+  const transform = new THREE.Object3D()
+  trees.forEach(([x, , z], index) => {
+    const scale = 0.9 + Math.abs(x) / 40
+    transform.position.set(x, 1.55 * scale, z)
+    transform.rotation.set(0, (index % 3) * 0.22, 0)
+    transform.scale.setScalar(scale)
+    transform.updateMatrix()
+    trunks.setMatrixAt(index, transform.matrix)
+
+    transform.position.set(x, 4 * scale, z)
+    transform.rotation.set(0, (index % 2) * 0.28, 0)
+    transform.updateMatrix()
+    crowns.setMatrixAt(index, transform.matrix)
+
+    transform.position.set(x, 0.25 * scale, z)
+    transform.rotation.set(0, index * 0.17, 0)
+    transform.updateMatrix()
+    roots.setMatrixAt(index, transform.matrix)
+
+    blockers.push({ minX: x - 0.48 * scale, maxX: x + 0.48 * scale, minZ: z - 0.48 * scale, maxZ: z + 0.48 * scale })
+  })
+  trunks.instanceMatrix.needsUpdate = true
+  crowns.instanceMatrix.needsUpdate = true
+  roots.instanceMatrix.needsUpdate = true
+  trunks.castShadow = true
+  trunks.receiveShadow = true
+  crowns.castShadow = true
+  crowns.receiveShadow = true
+  roots.castShadow = true
+  roots.receiveShadow = true
+  trunks.name = 'woods-instanced-trunks'
+  crowns.name = 'woods-instanced-canopy'
+  roots.name = 'woods-instanced-root-flare'
+  group.add(trunks, crowns, roots)
   // Blood tracks carry the already-confirmed route deeper into the dark wood.
   for (const [x, z] of [[-0.4, 8], [0.25, 2], [0.1, -5], [-0.2, -12]] as const) {
     const stain = mesh(new THREE.CircleGeometry(0.27, 8), material('#4e2421'), [x, 0.028, z])
@@ -155,6 +218,27 @@ function buildCatacombs(group: THREE.Group, blockers: Blocker[]): void {
     }
   }
   for (const x of [-6.5, 6.5]) for (const z of [-11, -1, 9]) addPillar(group, x, z, blockers, 3.5)
+  // Shallow, repeated burial niches add depth to the side walls without narrowing the route.
+  const niches = new THREE.InstancedMesh(new THREE.BoxGeometry(0.14, 1.2, 2.25), material('#171719'), 6)
+  const nicheLedges = new THREE.InstancedMesh(new THREE.BoxGeometry(0.24, 0.12, 2.5), material('#514c45'), 6)
+  const nicheTransform = new THREE.Object3D()
+  let nicheIndex = 0
+  for (const side of [-1, 1]) for (const z of [-10, 0, 10]) {
+    nicheTransform.position.set(side * 8.88, 1.9, z)
+    nicheTransform.rotation.set(0, 0, 0)
+    nicheTransform.scale.set(1, 1, 1)
+    nicheTransform.updateMatrix()
+    niches.setMatrixAt(nicheIndex, nicheTransform.matrix)
+    nicheTransform.position.y = 2.58
+    nicheTransform.updateMatrix()
+    nicheLedges.setMatrixAt(nicheIndex, nicheTransform.matrix)
+    nicheIndex += 1
+  }
+  niches.instanceMatrix.needsUpdate = true
+  nicheLedges.instanceMatrix.needsUpdate = true
+  niches.name = 'catacombs-instanced-wall-niches'
+  nicheLedges.name = 'catacombs-instanced-niche-edges'
+  group.add(niches, nicheLedges)
   // Repeated low relief forms suggest old markings without committing to any final iconography.
   const symbols = material('#746d61')
   for (const z of [-9, -4, 1, 6]) {
