@@ -114,6 +114,90 @@ function addPillar(group: THREE.Group, x: number, z: number, blockers: Blocker[]
   blockers.push({ minX: x - 0.62, maxX: x + 0.62, minZ: z - 0.62, maxZ: z + 0.62 })
 }
 
+function addDragonRemains(group: THREE.Group): void {
+  const bone = material('#716c62')
+  const skullBone = material('#817a6d')
+  const socket = new THREE.MeshStandardMaterial({ color: '#100f0e', roughness: 1 })
+  const skeleton = new THREE.Group()
+  skeleton.name = 'woods-dragon-remains-environment-only'
+  skeleton.position.set(-7.6, 0, -10.2)
+
+  const ribCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-3.15, 0.08, 0),
+    new THREE.Vector3(-3.0, 1.05, 0),
+    new THREE.Vector3(-2.25, 1.9, 0),
+    new THREE.Vector3(-1.25, 2.35, 0),
+    new THREE.Vector3(0, 2.55, 0),
+    new THREE.Vector3(1.25, 2.35, 0),
+    new THREE.Vector3(2.25, 1.9, 0),
+    new THREE.Vector3(3.0, 1.05, 0),
+    new THREE.Vector3(3.15, 0.08, 0),
+  ])
+  const ribs = new THREE.InstancedMesh(new THREE.TubeGeometry(ribCurve, 28, 0.16, 6, false), bone, 9)
+  const spine = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.31, 1), skullBone, 10)
+  const vertebra = new THREE.Object3D()
+  for (let index = 0; index < 9; index += 1) {
+    vertebra.position.set(0, 0, -4.2 + index * 0.93)
+    vertebra.scale.set(1, 1 + (index % 3) * 0.05, 1)
+    vertebra.updateMatrix()
+    ribs.setMatrixAt(index, vertebra.matrix)
+    ribs.setColorAt(index, new THREE.Color(index % 3 === 0 ? '#666157' : '#746e62'))
+  }
+  for (let index = 0; index < 10; index += 1) {
+    vertebra.position.set(0, 1.5 + (index % 2) * 0.06, -4.55 + index * 0.91)
+    vertebra.scale.set(1.1, 0.8, 1.2)
+    vertebra.updateMatrix()
+    spine.setMatrixAt(index, vertebra.matrix)
+  }
+  ribs.instanceMatrix.needsUpdate = true
+  spine.instanceMatrix.needsUpdate = true
+  if (ribs.instanceColor) ribs.instanceColor.needsUpdate = true
+  ribs.castShadow = true
+  ribs.receiveShadow = true
+  spine.castShadow = true
+  spine.receiveShadow = true
+  ribs.name = 'woods-dragon-ribs-instanced'
+  spine.name = 'woods-dragon-spine-instanced'
+  skeleton.add(ribs, spine)
+
+  const skull = new THREE.Mesh(new THREE.IcosahedronGeometry(0.9, 1), skullBone)
+  skull.position.set(0, 1.5, 5.1)
+  skull.scale.set(1.18, 0.92, 1.28)
+  skull.rotation.z = -0.16
+  skull.castShadow = true
+  skull.receiveShadow = true
+  skull.name = 'woods-dragon-skull'
+  skeleton.add(skull)
+
+  const jaw = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.2, 1.25), bone)
+  jaw.position.set(0.35, 0.82, 5.2)
+  jaw.rotation.z = -0.12
+  jaw.castShadow = true
+  skeleton.add(jaw)
+
+  const tooth = new THREE.ConeGeometry(0.08, 0.24, 5)
+  for (const side of [-1, 1]) {
+    const eyeSocket = new THREE.Mesh(new THREE.SphereGeometry(0.27, 8, 6), socket)
+    eyeSocket.position.set(0.76, 1.57, 5.1 + side * 0.42)
+    eyeSocket.scale.set(0.48, 0.78, 1)
+    skeleton.add(eyeSocket)
+
+    const horn = new THREE.Mesh(new THREE.ConeGeometry(0.2, 1.25, 6), bone)
+    horn.position.set(-0.25, 2.28, 5.1 + side * 0.68)
+    horn.rotation.z = -0.4
+    horn.rotation.x = side * 0.35
+    horn.castShadow = true
+    skeleton.add(horn)
+
+    const fang = new THREE.Mesh(tooth, bone)
+    fang.position.set(0.78, 1.08, 5.1 + side * 0.2)
+    fang.rotation.z = Math.PI
+    skeleton.add(fang)
+  }
+
+  group.add(skeleton)
+}
+
 function buildWoods(group: THREE.Group, blockers: Blocker[]): void {
   addGround(group, 28, 42, material('#30312d'))
   group.add(mesh(new THREE.BoxGeometry(4.2, 0.035, 39), material('#49453d'), [0, 0.012, 0]))
@@ -148,6 +232,8 @@ function buildWoods(group: THREE.Group, blockers: Blocker[]): void {
 
     blockers.push({ minX: x - 0.48 * scale, maxX: x + 0.48 * scale, minZ: z - 0.48 * scale, maxZ: z + 0.48 * scale })
   })
+  // A colossal dragon carcass is an environmental landmark, not a combat encounter.
+  addDragonRemains(group)
   trunks.instanceMatrix.needsUpdate = true
   crowns.instanceMatrix.needsUpdate = true
   roots.instanceMatrix.needsUpdate = true
@@ -342,3 +428,4 @@ export function buildZoneBlockout(zone: ZoneId): ZoneBlockout {
     priestPosition: zone === 'catacombs' ? new THREE.Vector3(0, 0, -12.6) : undefined,
   }
 }
+
