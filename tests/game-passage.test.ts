@@ -79,6 +79,8 @@ describe('village-to-woods passage', () => {
         expect(game.state.respawnCount).toBe(1)
         expect(visibleWave(0)).toBe(false)
         expect(visibleWave(1)).toBe(true)
+        // Laisse passer l'arrêt sur image (hitstop) déclenché par la blessure avant la vague suivante.
+        game.step(0.1)
       }
     }
 

@@ -32,9 +32,13 @@ import {
 } from './rules'
 import { ZONE_IDS, getZonePassage } from './zone-catalog'
 import { buildZoneBlockout, type PlaceholderEnemySpawn, type ZoneBlockout } from './zone-blockout'
+import { getSurfaceMaps } from './surface-textures'
+import { Effects } from './fx'
+import { buildEnemyVisual, buildPriestVisual, type EnemyVisualAnimator, type PriestVisualAnimator } from './enemy-models'
 import type { GestureDirection } from '../ui/gesture-recognizer'
 
-export type Mode = 'title' | 'playing' | 'paused' | 'wake'
+export type Mode = 'title' | 'playing' | 'paused' | 'ending' | 'wake'
+const SWORD_SWING_SECONDS = 0.24
 type AttackWindowSink = (window: IncomingAttackWindow | null) => void
 
 type EnemyRuntime = {
@@ -46,10 +50,46 @@ type EnemyRuntime = {
   state: EnemyCombatState
   attackOrigin: THREE.Vector3 | null
   attackDirection: THREE.Vector3 | null
+  animate: EnemyVisualAnimator
+  behaviorPhase: number
 }
 
 type PotRuntime = { id: string; zone: ZoneId; root: THREE.Group }
 type DodgeState = { direction: THREE.Vector3; remaining: number }
+type ZoneAtmosphere = {
+  background: string
+  fog: string
+  fogNear: number
+  fogFar: number
+  hemisphereSky: string
+  hemisphereGround: string
+  hemisphereIntensity: number
+  keyColor: string
+  keyIntensity: number
+}
+
+const ZONE_ATMOSPHERES: Record<ZoneId, ZoneAtmosphere> = {
+  village: {
+    background: '#1b1a18', fog: '#302d29', fogNear: 34, fogFar: 82,
+    hemisphereSky: '#d8d1c6', hemisphereGround: '#655b4e', hemisphereIntensity: 2.2,
+    keyColor: '#e8dac5', keyIntensity: 2.1,
+  },
+  woods: {
+    background: '#0d1211', fog: '#151a19', fogNear: 12, fogFar: 48,
+    hemisphereSky: '#9eabb0', hemisphereGround: '#292a25', hemisphereIntensity: 1.3,
+    keyColor: '#c0c8cb', keyIntensity: 1.32,
+  },
+  church: {
+    background: '#151413', fog: '#1d1b18', fogNear: 18, fogFar: 58,
+    hemisphereSky: '#bdb6aa', hemisphereGround: '#36312b', hemisphereIntensity: 1.42,
+    keyColor: '#d7cdbd', keyIntensity: 1.5,
+  },
+  catacombs: {
+    background: '#09090b', fog: '#100f12', fogNear: 6, fogFar: 34,
+    hemisphereSky: '#8d99a9', hemisphereGround: '#211f20', hemisphereIntensity: 1.0,
+    keyColor: '#adb5c3', keyIntensity: 1.15,
+  },
+}
 
 /**
  * Playable beta blockout. The scene meshes and all numerical values remain replaceable; this
@@ -67,33 +107,60 @@ export class Game {
   private readonly enemies: EnemyRuntime[] = []
   private readonly pots: PotRuntime[] = []
   private readonly priest = new THREE.Group()
-  private readonly priestHealthBar = new THREE.Group()
+  private animatePriest: PriestVisualAnimator = () => undefined
+  private readonly effects = new Effects()
   private readonly hemisphere: THREE.HemisphereLight
+  private readonly keyLight: THREE.DirectionalLight
+  private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  private atmosphere = ZONE_ATMOSPHERES.village
   private readonly blockersForActiveZone: () => ZoneBlockout
   private attackWindowSink: AttackWindowSink = () => undefined
   private activeAttackerId: string | null = null
   private combo: SwordComboState = createSwordComboState()
   private readonly counterOpportunities = new Map<string, number>()
+  private animateKnight: (timeSeconds: number, moving: boolean, impurity: number, prayerPose: number, guarding: boolean, recoveryPose: number) => void = () => undefined
+  private pendingInvestigationNote: string | null = null
+  private investigationNote: { id: number; text: string; expiresAt: number } | null = null
+  private investigationNoteId = 0
   private priestCombat: EnemyCombatState | null = null
   private priestDefeatCountdown: number | null = null
+  private priestKnockdownRemaining = 0
+  private priestEndingElapsed = 0
+  private priestEndingStart = new THREE.Vector3()
+  private priestEndingTarget = new THREE.Vector3()
+  private priestBiteTriggered = false
   private playerDodge: DodgeState | null = null
   private dodgeInvulnerableUntil = 0
   private combatSilenceSeconds = Number.POSITIVE_INFINITY
   private lastNearbyEnemyCount = 0
   private respawnAnimation = 0
+  private respawnRecoverySeconds = 0
+  private prayerAnimationRemaining = 0
+  private guarding = false
   private villageWaveIndex = -1
+  private hitstopSeconds = 0
+  private swordSwingSeconds = 0
   private statusText = ''
   private statusUntil = 0
 
-  constructor(private readonly renderer: Renderer, private readonly input: Input) {
+  /**
+   * `random` ne sert qu'aux tirages de gameplay (chance de 1 % contre le prêtre). Les effets visuels
+   * gardent leur propre hasard cosmétique, afin que les tests puissent injecter un tirage fixe.
+   */
+  constructor(
+    private readonly renderer: Renderer,
+    private readonly input: Input,
+    private readonly random: () => number = Math.random,
+  ) {
     this.scene.background = new THREE.Color('#211f1c')
     this.scene.fog = new THREE.Fog('#211f1c', 30, 70)
     this.hemisphere = new THREE.HemisphereLight('#c2bbb0', '#292521', 1.25)
     this.scene.add(this.hemisphere)
-    const sun = new THREE.DirectionalLight('#d5c9b7', 1.45)
-    sun.position.set(-8, 15, 8)
-    sun.castShadow = true
-    this.scene.add(sun, sun.target)
+    this.keyLight = new THREE.DirectionalLight('#d5c9b7', 1.45)
+    this.keyLight.position.set(-8, 15, 8)
+    this.keyLight.castShadow = true
+    this.scene.add(this.keyLight, this.keyLight.target, this.effects.root)
+    this.applyZoneAtmosphere('village')
 
     for (const id of ZONE_IDS) {
       const blockout = buildZoneBlockout(id)
@@ -107,9 +174,7 @@ export class Game {
     this.scene.add(this.player)
     this.buildPriestPlaceholder()
     this.zones.get('catacombs')!.group.add(this.priest)
-    this.zones.get('catacombs')!.group.add(this.priestHealthBar)
     this.priest.visible = false
-    this.priestHealthBar.visible = false
     this.player.position.copy(this.zones.get('village')!.entry)
     this.cameraFollow.reset(this.player.position)
     this.blockersForActiveZone = () => this.zones.get(this.state.zone)!
@@ -129,22 +194,29 @@ export class Game {
     this.playerDodge = null
     const priestSpawn = this.zones.get('catacombs')!.priestPosition!
     this.priest.position.copy(priestSpawn)
-    this.priestHealthBar.position.copy(priestSpawn)
-    this.priestHealthBar.position.y += 0.1
-    this.updatePriestHealthBar()
     this.priest.visible = false
-    this.priestHealthBar.visible = false
     this.mode = 'playing'
     this.cameraFollow.reset(this.player.position)
     this.input.endFrame()
   }
 
   get canPause(): boolean {
-    return this.state.phase === 'exploration' && canPray(this.state, this.combatSilenceSeconds)
+    return !this.isPraying && this.state.phase === 'exploration' && canPray(this.state, this.combatSilenceSeconds)
   }
 
   get canPrayNow(): boolean {
-    return this.state.phase === 'priest' || canPray(this.state, this.combatSilenceSeconds)
+    return this.prayerAnimationRemaining > 0 || this.state.phase === 'priest' || canPray(this.state, this.combatSilenceSeconds)
+  }
+
+  get isPraying(): boolean {
+    return this.prayerAnimationRemaining > 0
+  }
+
+  setGuarding(guarding: boolean): void {
+    const next = guarding && this.mode === 'playing' && this.state.phase !== 'wake'
+    if (this.guarding === next) return
+    this.guarding = next
+    if (next) this.prayerAnimationRemaining = 0
   }
 
   get interactionPrompt(): string | null {
@@ -171,8 +243,28 @@ export class Game {
     return performance.now() < this.statusUntil ? this.statusText : ''
   }
 
+  get currentInvestigationNote(): { id: number; text: string } | null {
+    if (!this.investigationNote || performance.now() >= this.investigationNote.expiresAt) return null
+    return { id: this.investigationNote.id, text: this.investigationNote.text }
+  }
+
+  getKnightPortraitPixels(): Uint8ClampedArray | null {
+    return this.renderer.captureObjectPortrait(this.player, 128)
+  }
+
   get priestHealthPercent(): number | null {
     return this.state.phase === 'priest' ? Math.max(0, Math.min(100, this.state.priestHealth / this.state.priestMaxHealth * 100)) : null
+  }
+
+  get priestEndingBlackout(): number {
+    return THREE.MathUtils.clamp((this.priestEndingElapsed - 3.5) / 1.8, 0, 1)
+  }
+
+  get priestEndingMessage(): string {
+    if (this.priestEndingElapsed < 1.2) return 'Le prêtre s’empare du chevalier.'
+    if (this.priestEndingElapsed < 3.5) return 'Le prêtre le mord et le laisse pour mort.'
+    if (this.priestEndingElapsed >= 5.3) return 'DIX ANS PLUS TARD…'
+    return ''
   }
 
   pause(): boolean {
@@ -182,6 +274,7 @@ export class Game {
       return false
     }
     this.mode = 'paused'
+    this.setGuarding(false)
     return true
   }
 
@@ -194,12 +287,17 @@ export class Game {
 
   toTitle(): void {
     this.mode = 'title'
+    this.setGuarding(false)
+    this.prayerAnimationRemaining = 0
     this.attackWindowSink(null)
+    this.pendingInvestigationNote = null
+    this.investigationNote = null
     this.cameraFollow.reset(this.player.position)
   }
 
   interact(): void {
     if (this.mode !== 'playing' || this.state.phase !== 'exploration') return
+    this.prayerAnimationRemaining = 0
     const blockout = this.zones.get(this.state.zone)!
     const exit = blockout.exits.find(candidate => this.player.position.distanceTo(candidate.position) <= BETA_TUNING.transition.interactDistance)
     if (!exit || !getZonePassage(this.state.zone, exit.destination)) return
@@ -211,8 +309,8 @@ export class Game {
   }
 
   pray(): boolean {
-    if (this.mode !== 'playing' || !this.canPrayNow) return false
-    this.state = changeImpurity(this.state, -BETA_TUNING.impurity.prayerReduction)
+    if (this.mode !== 'playing' || this.isPraying || !this.canPrayNow) return false
+    this.prayerAnimationRemaining = BETA_TUNING.impurity.prayerAnimationSeconds
     this.showStatus(this.state.phase === 'priest'
       ? 'Le chevalier plante son épée et prie, sans quitter le prêtre des yeux.'
       : 'Le chevalier plante son épée dans le sol et prie.')
@@ -220,7 +318,8 @@ export class Game {
   }
 
   handleCombatAction(command: CombatActionCommand): void {
-    if (this.mode !== 'playing' || this.state.phase === 'wake') return
+    if (this.mode !== 'playing' || this.state.phase === 'wake' || this.priestKnockdownRemaining > 0) return
+    if (this.isPraying) this.prayerAnimationRemaining = 0
     if (command.action === 'dodge') this.beginDodge(command.direction, command.at)
 
     if (this.state.phase === 'priest' && command.action !== 'attack') {
@@ -229,6 +328,7 @@ export class Game {
     }
 
     if (command.action === 'attack') {
+      this.beginSwordSwing()
       this.attackNearestTarget(command.at)
       return
     }
@@ -241,28 +341,68 @@ export class Game {
   }
 
   step(dt: number): void {
+    if (this.mode === 'ending') {
+      this.advancePriestEnding(dt)
+      this.effects.update(dt)
+      return
+    }
     if (this.mode !== 'playing') return
+    if (this.hitstopSeconds > 0) {
+      this.hitstopSeconds = Math.max(0, this.hitstopSeconds - dt)
+      this.effects.update(dt)
+      return
+    }
     const now = performance.now()
+    this.swordSwingSeconds = Math.max(0, this.swordSwingSeconds - dt)
     if (this.input.consume('interact')) this.interact()
+    if (this.isPraying && Math.hypot(this.input.move.x, this.input.move.y) > 0.1) this.prayerAnimationRemaining = 0
+    const knockedDown = this.priestKnockdownRemaining > 0
+    if (knockedDown) {
+      this.priestKnockdownRemaining = Math.max(0, this.priestKnockdownRemaining - dt)
+      const recovery = 1 - this.priestKnockdownRemaining / BETA_TUNING.priest.knockdownSeconds
+      this.player.rotation.z = 0.68 * (1 - recovery)
+      this.player.position.y = -0.22 * (1 - recovery)
+      if (this.priestKnockdownRemaining === 0) {
+        this.player.rotation.z = 0
+        this.player.position.y = 0
+      }
+    }
     const beforeMovement = this.player.position.clone()
-    this.updateMovement(dt, now)
+    if (!this.isPraying && !knockedDown) this.updateMovement(dt, now)
+    const moving = this.player.position.distanceToSquared(beforeMovement) > 0.0004
+    const recoveryPose = this.respawnRecoverySeconds > 0
+      ? THREE.MathUtils.clamp(this.respawnRecoverySeconds / BETA_TUNING.player.respawnAnimationSeconds, 0, 1)
+      : 0
+    this.animateKnight(now * 0.001, moving, this.state.impurity, this.prayerPose(), this.guarding, recoveryPose)
     if (this.state.zone === 'village' && this.state.phase === 'exploration' && this.villageWaveIndex === -1
       && this.player.position.distanceToSquared(beforeMovement) > 0.0001) {
       this.showVillageWave(0)
     }
     this.advanceEnemyCombat(now, dt)
+    if (this.priest.visible) this.animatePriest(now * 0.001, this.priestCombat?.phase)
     this.advanceVillageWaveIfDefeated()
     if (this.state.phase === 'exploration' && this.state.zone === 'catacombs') this.tryBeginPriestFight(now)
 
     const nearCount = this.countNearbyEnemies()
     if (nearCount > 0) this.combatSilenceSeconds = 0
-    else if (this.lastNearbyEnemyCount > 0) this.combatSilenceSeconds = 0
+    else if (this.lastNearbyEnemyCount > 0) {
+      this.combatSilenceSeconds = 0
+      if (this.pendingInvestigationNote) {
+        this.investigationNote = {
+          id: ++this.investigationNoteId,
+          text: this.pendingInvestigationNote,
+          expiresAt: now + 8500,
+        }
+        this.pendingInvestigationNote = null
+      }
+    }
     else if (Number.isFinite(this.combatSilenceSeconds)) this.combatSilenceSeconds += dt
     this.lastNearbyEnemyCount = nearCount
 
     this.state = { ...this.state, nearbyEnemies: this.state.phase === 'priest' ? 1 : nearCount }
     this.state = advanceTime(this.state, dt, BETA_TUNING.player.regenerationPerSecond)
     this.advanceImpurity(dt)
+    this.advancePrayer(dt)
 
     if (this.playerDodge) {
       this.playerDodge.remaining = Math.max(0, this.playerDodge.remaining - dt)
@@ -274,16 +414,22 @@ export class Game {
       this.player.scale.setScalar(pulse)
       if (this.respawnAnimation === 0) this.player.scale.setScalar(1)
     }
+    this.respawnRecoverySeconds = Math.max(0, this.respawnRecoverySeconds - dt)
     if (this.priestDefeatCountdown !== null) {
       this.priestDefeatCountdown -= dt
-      if (this.priestDefeatCountdown <= 0) this.finishAtWake()
+      if (this.priestDefeatCountdown <= 0) {
+        this.priestDefeatCountdown = null
+        this.setGuarding(false)
+        this.receiveDamage(this.state.health, 'priest')
+      }
     }
     this.updateImpurityPresentation()
+    this.effects.update(dt)
   }
 
   render(frameSeconds: number): void {
     const aspect = (this.renderer.canvas.clientWidth || 1) / (this.renderer.canvas.clientHeight || 1)
-    this.cameraFollow.update(this.player.position, frameSeconds, false, false, aspect)
+    this.cameraFollow.update(this.player.position, frameSeconds, false, this.reducedMotion, aspect)
     this.renderer.render(this.scene, this.camera)
   }
 
@@ -294,10 +440,21 @@ export class Game {
     this.counterOpportunities.clear()
     this.priestCombat = null
     this.priestDefeatCountdown = null
+    this.priestKnockdownRemaining = 0
+    this.priestEndingElapsed = 0
+    this.priestBiteTriggered = false
     this.combatSilenceSeconds = Number.POSITIVE_INFINITY
     this.lastNearbyEnemyCount = 0
     this.respawnAnimation = 0
+    this.respawnRecoverySeconds = 0
+    this.prayerAnimationRemaining = 0
+    this.guarding = false
     this.villageWaveIndex = -1
+    this.hitstopSeconds = 0
+    this.swordSwingSeconds = 0
+    this.pendingInvestigationNote = null
+    this.investigationNote = null
+    this.effects.clear()
     for (const [id, blockout] of this.zones) blockout.group.visible = id === 'village'
     for (const enemy of this.enemies) {
       enemy.root.visible = enemy.zone !== 'village'
@@ -312,7 +469,8 @@ export class Game {
     const root = new THREE.Group()
     root.name = spawn.id
     root.position.copy(spawn.position)
-    this.buildTemporaryEnemy(root, spawn.kind)
+    const animate = buildEnemyVisual(root, spawn.kind)
+    const hash = [...spawn.id].reduce((value, character) => (value * 31 + character.charCodeAt(0)) >>> 0, 7)
     this.zones.get(zone)!.group.add(root)
     this.enemies.push({
       id: spawn.id,
@@ -323,6 +481,8 @@ export class Game {
       state: createEnemyCombatState(spawn.id, BETA_TUNING.enemy.health, performance.now()),
       attackOrigin: null,
       attackDirection: null,
+      animate,
+      behaviorPhase: (hash % 1000) / 1000 * BETA_TUNING.enemy.behavior.childChargePeriodSeconds,
     })
   }
 
@@ -330,8 +490,8 @@ export class Game {
     const root = new THREE.Group()
     root.name = id
     root.position.copy(position)
-    const clay = new THREE.MeshStandardMaterial({ color: '#645245', roughness: 1 })
-    const rim = new THREE.MeshStandardMaterial({ color: '#776555', roughness: 1 })
+    const clay = new THREE.MeshStandardMaterial({ color: '#645245', roughness: 1, ...getSurfaceMaps('clay', 2, 2) })
+    const rim = new THREE.MeshStandardMaterial({ color: '#776555', roughness: 1, ...getSurfaceMaps('clay', 2, 1) })
     const body = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.42, 0.68, 7), clay)
     body.position.y = 0.38
     const lip = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.07, 5, 12), rim)
@@ -343,123 +503,162 @@ export class Game {
     this.pots.push({ id, zone, root })
   }
 
-  private buildTemporaryEnemy(root: THREE.Group, kind: PlaceholderEnemySpawn['kind']): void {
-    const hide = new THREE.MeshStandardMaterial({ color: '#282622', roughness: 1 })
-    const bodyMat = new THREE.MeshStandardMaterial({ color: kind === 'beast' ? '#48413b' : '#514844', roughness: 0.96 })
-    const eyeMat = new THREE.MeshStandardMaterial({ color: '#050505', emissive: '#120807', emissiveIntensity: 0.4 })
-    const scale = kind === 'child-creature' ? 0.78 : 1
-    const body = new THREE.Mesh(new THREE.IcosahedronGeometry(0.48 * scale, 1), bodyMat)
-    body.position.y = 0.62 * scale
-    body.scale.set(0.9, 1.1, 1.3)
-    body.castShadow = true
-    root.add(body)
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.24 * scale, 8, 6), bodyMat)
-    head.position.set(0, 1.14 * scale, -0.18 * scale)
-    head.castShadow = true
-    root.add(head)
-    for (const side of [-1, 1]) {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055 * scale, 6, 4), eyeMat)
-      eye.position.set(side * 0.095 * scale, 1.17 * scale, -0.385 * scale)
-      root.add(eye)
-    }
-    const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.62 * scale, 16), new THREE.MeshBasicMaterial({ color: '#090908', transparent: true, opacity: 0.32 }))
-    shadow.rotation.x = -Math.PI / 2
-    shadow.position.y = 0.02
-    root.add(shadow)
-    // Thin dark marks are provisional signs of infected veins, not a final creature design.
-    for (const x of [-0.17, 0.12]) {
-      const vein = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.42 * scale, 0.04), hide)
-      vein.position.set(x, 0.68 * scale, 0.18)
-      vein.rotation.z = x * 1.8
-      root.add(vein)
-    }
-  }
-
-  /** Neutral geometric knight blockout; detailed armor, face and portrait remain for the art phase. */
+  /** Knight concept: brown-iron plates, closed cylindrical helm, left half-cloak and blessed flame. */
   private buildTemporaryKnight(): void {
-    const armor = new THREE.MeshStandardMaterial({ color: '#77736d', roughness: 0.92, metalness: 0.08 })
-    const shadow = new THREE.MeshBasicMaterial({ color: '#11100f', transparent: true, opacity: 0.35 })
-    const flame = new THREE.MeshStandardMaterial({ color: '#f2a24f', emissive: '#f56b2a', emissiveIntensity: 1.2, roughness: 0.8 })
-
-    const groundShadow = new THREE.Mesh(new THREE.CircleGeometry(0.58, 20), shadow)
-    groundShadow.rotation.x = -Math.PI / 2
-    groundShadow.position.y = 0.025
-    this.player.add(groundShadow)
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.82, 0.38), armor)
-    torso.position.y = 1.08
-    torso.castShadow = true
-    this.player.add(torso)
-    const shoulders = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.24, 0.42), armor)
-    shoulders.position.y = 1.48
-    shoulders.castShadow = true
-    this.player.add(shoulders)
-    for (const side of [-1, 1]) {
-      const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.12, 0.38, 3, 6), armor)
-      arm.position.set(side * 0.48, 1.13, 0)
-      arm.rotation.z = side * -0.12
-      arm.castShadow = true
-      this.player.add(arm)
-      const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.15, 0.45, 3, 6), armor)
-      leg.position.set(side * 0.19, 0.43, 0)
-      leg.castShadow = true
-      this.player.add(leg)
+    const steel = new THREE.MeshStandardMaterial({
+      color: '#625247', roughness: 0.72, metalness: 0.42, ...getSurfaceMaps('iron', 1.2, 1.2),
+    })
+    const darkSteel = new THREE.MeshStandardMaterial({ color: '#382e28', roughness: 0.78, metalness: 0.32 })
+    const cloth = new THREE.MeshStandardMaterial({ color: '#403128', roughness: 0.96, side: THREE.DoubleSide, ...getSurfaceMaps('cloth', 1.5, 1.5) })
+    const leather = new THREE.MeshStandardMaterial({ color: '#34251e', roughness: 0.94, ...getSurfaceMaps('leather', 1, 1) })
+    const shadow = new THREE.MeshBasicMaterial({ color: '#080807', transparent: true, opacity: 0.42 })
+    const ember = new THREE.MeshStandardMaterial({ color: '#e99b4a', emissive: '#d85a1f', emissiveIntensity: 0.72, roughness: 0.72 })
+    const bladeMaterial = new THREE.MeshStandardMaterial({
+      color: '#b8b2a9', metalness: 0.72, roughness: 0.36, emissive: '#8c411e', emissiveIntensity: 0.18,
+    })
+    const addMesh = (geometry: THREE.BufferGeometry, material: THREE.Material, parent: THREE.Object3D, x: number, y: number, z: number, castShadow = true) => {
+      const mesh = new THREE.Mesh(geometry, material)
+      mesh.position.set(x, y, z)
+      mesh.castShadow = castShadow
+      parent.add(mesh)
+      return mesh
     }
-    const helmet = new THREE.Mesh(new THREE.DodecahedronGeometry(0.27, 0), armor)
-    helmet.position.y = 1.78
-    helmet.scale.set(0.9, 1.05, 0.9)
-    helmet.castShadow = true
-    this.player.add(helmet)
-    const sword = new THREE.Group()
-    sword.position.set(0.58, 0.92, -0.08)
-    sword.rotation.z = -0.22
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.78, 0.045), armor)
-    blade.position.y = 0.42
-    sword.add(blade)
-    const guard = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.07, 0.09), armor)
-    guard.position.y = 0.05
-    sword.add(guard)
-    const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.24, 6), armor)
-    hilt.position.y = -0.1
-    sword.add(hilt)
-    const flameTip = new THREE.Mesh(new THREE.OctahedronGeometry(0.12, 0), flame)
-    flameTip.position.set(0, 0.83, 0)
-    sword.add(flameTip)
-    const light = new THREE.PointLight('#ef8e4a', 1.2, 5)
-    light.position.copy(flameTip.position)
-    sword.add(light)
-    sword.traverse(object => { if ((object as THREE.Mesh).isMesh) (object as THREE.Mesh).castShadow = true })
-    this.player.add(sword)
+
+    const groundShadow = addMesh(new THREE.CircleGeometry(0.52, 18), shadow, this.player, 0, 0.025, 0, false)
+    groundShadow.rotation.x = -Math.PI / 2
+
+    // Cloth and leather stay visible between the metal plates so the body does not read as one block.
+    const skirt = addMesh(new THREE.CylinderGeometry(0.19, 0.29, 0.56, 8), cloth, this.player, 0, 0.91, 0)
+    skirt.scale.z = 0.86
+    const belt = addMesh(new THREE.CylinderGeometry(0.225, 0.225, 0.095, 8), leather, this.player, 0, 1.17, 0)
+    belt.scale.z = 0.86
+    for (const side of [-1, 1]) {
+      const tasset = addMesh(new THREE.BoxGeometry(0.19, 0.34, 0.055), cloth, this.player, side * 0.115, 0.78, -0.205)
+      tasset.rotation.z = side * -0.08
+    }
+
+    const torso = new THREE.Group()
+    torso.position.set(0, 1.42, 0)
+    this.player.add(torso)
+    const cuirass = addMesh(new THREE.CylinderGeometry(0.205, 0.28, 0.48, 8), steel, torso, 0, -0.02, 0)
+    cuirass.scale.z = 0.82
+    const breastplate = addMesh(new THREE.BoxGeometry(0.36, 0.34, 0.085), darkSteel, torso, 0, 0.015, -0.205)
+    breastplate.scale.set(1, 1, 0.9)
+    const gorget = addMesh(new THREE.CylinderGeometry(0.18, 0.21, 0.11, 8), darkSteel, torso, 0, 0.255, 0)
+    gorget.scale.z = 0.84
+
+    for (const side of [-1, 1]) {
+      const shoulder = addMesh(new THREE.SphereGeometry(0.2, 9, 7), steel, torso, side * 0.31, 0.22, 0)
+      shoulder.scale.set(1.12, 0.72, 0.92)
+      shoulder.rotation.z = side * -0.12
+      if (side < 0) {
+        const upperArm = addMesh(new THREE.CapsuleGeometry(0.105, 0.24, 3, 6), cloth, torso, side * 0.38, -0.09, 0)
+        upperArm.rotation.z = side * -0.1
+        const bracer = addMesh(new THREE.CapsuleGeometry(0.11, 0.22, 3, 6), steel, torso, side * 0.43, -0.36, -0.055)
+        bracer.rotation.z = side * 0.16
+        addMesh(new THREE.SphereGeometry(0.105, 8, 6), darkSteel, torso, side * 0.43, -0.54, -0.07)
+      }
+    }
+
+    // Short half-cloak hangs from the left shoulder without adding unconfirmed heraldry.
+    const mantleShape = new THREE.Shape()
+    mantleShape.moveTo(-0.07, 0.2)
+    mantleShape.lineTo(0.16, 0.18)
+    mantleShape.lineTo(0.28, -0.02)
+    mantleShape.lineTo(0.34, -0.68)
+    mantleShape.lineTo(0.12, -0.75)
+    mantleShape.lineTo(-0.04, -0.48)
+    mantleShape.closePath()
+    const mantle = addMesh(new THREE.ShapeGeometry(mantleShape), cloth, torso, -0.43, 0.12, 0.13)
+    mantle.rotation.set(0.1, 0.4, 0.28)
+
+    // Cylindrical faceplate seals the helm; there is no eye slit or visible face.
+    addMesh(new THREE.CylinderGeometry(0.105, 0.12, 0.15, 8), darkSteel, torso, 0, 0.35, 0)
+    const helmet = new THREE.Group()
+    helmet.position.set(0, 0.59, 0)
+    torso.add(helmet)
+    addMesh(new THREE.CylinderGeometry(0.122, 0.128, 0.25, 14), steel, helmet, 0, 0, 0)
+    const helmDome = addMesh(new THREE.SphereGeometry(0.122, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.48), steel, helmet, 0, 0.12, 0)
+    helmDome.scale.y = 0.72
+    addMesh(new THREE.BoxGeometry(0.025, 0.23, 0.025), darkSteel, helmet, 0, -0.005, -0.127)
+
+    const breathingParts = { rightArm: new THREE.Group(), sword: new THREE.Group() }
+    breathingParts.rightArm.position.set(0.34, -0.06, -0.005)
+    torso.add(breathingParts.rightArm)
+    const swordArm = addMesh(new THREE.CapsuleGeometry(0.105, 0.25, 3, 6), cloth, breathingParts.rightArm, 0.035, -0.15, 0)
+    swordArm.rotation.z = -0.14
+    const swordBracer = addMesh(new THREE.CapsuleGeometry(0.11, 0.23, 3, 6), steel, breathingParts.rightArm, 0.06, -0.4, -0.055)
+    swordBracer.rotation.z = 0.14
+    addMesh(new THREE.SphereGeometry(0.105, 8, 6), darkSteel, breathingParts.rightArm, 0.07, -0.57, -0.08)
+
+    breathingParts.sword.position.set(0.075, -0.62, -0.12)
+    breathingParts.sword.rotation.set(-0.26, 0, -0.22)
+    breathingParts.rightArm.add(breathingParts.sword)
+    const blade = addMesh(new THREE.BoxGeometry(0.075, 0.84, 0.035), bladeMaterial, breathingParts.sword, 0, 0.45, 0)
+    blade.rotation.z = -0.035
+    addMesh(new THREE.BoxGeometry(0.31, 0.055, 0.075), darkSteel, breathingParts.sword, 0, 0.015, 0)
+    const grip = addMesh(new THREE.CylinderGeometry(0.036, 0.042, 0.22, 6), leather, breathingParts.sword, 0, -0.12, 0)
+    grip.rotation.z = -0.12
+    addMesh(new THREE.SphereGeometry(0.055, 7, 5), darkSteel, breathingParts.sword, 0, -0.245, 0)
+    const flameTip = addMesh(new THREE.OctahedronGeometry(0.115, 0), ember, breathingParts.sword, 0, 0.91, 0)
+    const flameLight = new THREE.PointLight('#efaa68', 2.4, 10, 1.7)
+    flameLight.position.set(0, 0.88, 0.03)
+    breathingParts.sword.add(flameLight)
+
+    const legs: { hip: THREE.Group; knee: THREE.Group; side: number }[] = []
+    for (const side of [-1, 1]) {
+      const hip = new THREE.Group()
+      hip.position.set(side * 0.145, 0.72, 0)
+      this.player.add(hip)
+      addMesh(new THREE.CapsuleGeometry(0.12, 0.25, 3, 6), cloth, hip, 0, -0.24, 0)
+      const knee = new THREE.Group()
+      knee.position.set(0, -0.43, -0.035)
+      hip.add(knee)
+      addMesh(new THREE.CapsuleGeometry(0.125, 0.27, 3, 6), steel, knee, 0, -0.16, 0)
+      const boot = addMesh(new THREE.BoxGeometry(0.2, 0.13, 0.3), leather, knee, 0, -0.32, -0.055)
+      boot.rotation.x = -0.08
+      legs.push({ hip, knee, side })
+    }
+
+    this.animateKnight = (timeSeconds, moving, impurity, prayerPose, guarding, recoveryPose) => {
+      const breath = Math.sin(timeSeconds * 2.1)
+      const weight = THREE.MathUtils.clamp(impurity, 0, 1)
+      const swingProgress = this.swordSwingSeconds > 0 ? 1 - this.swordSwingSeconds / SWORD_SWING_SECONDS : 0
+      const swing = Math.sin(Math.PI * THREE.MathUtils.clamp(swingProgress, 0, 1))
+      const gait = moving ? Math.sin(timeSeconds * 10.5) : 0
+      torso.position.y = 1.42 - weight * 0.06 - prayerPose * 0.24 - recoveryPose * 0.27 + breath * 0.009 + gait * 0.012
+      torso.rotation.x = (moving ? -0.055 : 0) + (guarding ? 0.035 : 0) + weight * 0.18 + prayerPose * 0.28 + recoveryPose * 0.32 + swing * 0.045
+      helmet.rotation.x = weight * 0.15 + prayerPose * 0.12 + recoveryPose * 0.14
+      mantle.rotation.x = 0.1 + weight * 0.035 + gait * 0.018
+      breathingParts.rightArm.rotation.x = Math.sin(timeSeconds * 2.1 + 0.6) * 0.025 - (guarding ? 0.38 : 0) + prayerPose * 0.88 - recoveryPose * 0.22 + swing * 0.12
+      breathingParts.rightArm.rotation.y = swing * 0.58
+      breathingParts.rightArm.rotation.z = -0.14 - swing * 0.16
+      breathingParts.sword.position.set(0.075 - prayerPose * 0.13, -0.62 + prayerPose * 0.13 + (guarding ? 0.18 : 0), -0.12 - prayerPose * 0.12)
+      breathingParts.sword.rotation.set(-0.26 - prayerPose * 0.95 - swing * 0.16, swing * 0.46, -0.22 - (guarding ? 0.72 : 0) + prayerPose * 3.36 + Math.sin(timeSeconds * 2.1 + 0.6) * 0.018 * (1 - prayerPose) + swing * 0.76)
+      for (const leg of legs) {
+        const kneeling = leg.side < 0 ? prayerPose : prayerPose * 0.25
+        leg.hip.position.y = 0.72 - kneeling * 0.1
+        const stride = moving ? gait * 0.2 * leg.side : 0
+        leg.hip.rotation.x = kneeling * 0.7 - recoveryPose * 0.62 + stride
+        leg.knee.rotation.x = kneeling * -0.92 + recoveryPose * 0.72 - Math.max(0, stride) * 1.2
+      }
+      flameLight.intensity = 2.15 + Math.sin(timeSeconds * 13) * 0.12 + Math.cos(timeSeconds * 21) * 0.08
+      flameTip.scale.setScalar(1 + Math.sin(timeSeconds * 11) * 0.08)
+      bladeMaterial.emissiveIntensity = 0.16 + Math.sin(timeSeconds * 12) * 0.035
+    }
+
+    this.player.traverse(object => {
+      const mesh = object as THREE.Mesh
+      if (mesh.isMesh) mesh.castShadow = true
+    })
+    groundShadow.castShadow = false
   }
 
   private buildPriestPlaceholder(): void {
-    const robe = new THREE.MeshStandardMaterial({ color: '#b9b5aa', roughness: 1 })
-    const skin = new THREE.MeshStandardMaterial({ color: '#77706a', roughness: 1 })
-    const red = new THREE.MeshStandardMaterial({ color: '#8d1110', emissive: '#6f0808', emissiveIntensity: 0.8 })
-    const robeBody = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.72, 1.75, 7), robe)
-    robeBody.position.y = 0.92
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 6), skin)
-    head.position.y = 2.05
-    this.priest.add(robeBody, head)
-    for (const side of [-1, 1]) {
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 6, 4), red)
-      eye.position.set(side * 0.12, 2.08, -0.275)
-      this.priest.add(eye)
-    }
-    const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.9, 18), new THREE.MeshBasicMaterial({ color: '#120b0a', transparent: true, opacity: 0.48 }))
-    shadow.rotation.x = -Math.PI / 2
-    shadow.position.y = 0.025
-    this.priest.add(shadow)
+    this.animatePriest = buildPriestVisual(this.priest)
     this.priest.position.copy(this.zones.get('catacombs')!.priestPosition!)
     this.priest.traverse(object => { if ((object as THREE.Mesh).isMesh) (object as THREE.Mesh).castShadow = true })
 
-    const background = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.13, 0.12), new THREE.MeshBasicMaterial({ color: '#211e1c' }))
-    background.position.set(0, 2.95, 0)
-    const fill = new THREE.Mesh(new THREE.BoxGeometry(2.36, 0.075, 0.14), new THREE.MeshBasicMaterial({ color: '#a24437' }))
-    fill.name = 'priest-health-fill'
-    fill.position.set(0, 2.95, -0.02)
-    this.priestHealthBar.add(background, fill)
-    this.priestHealthBar.position.copy(this.priest.position)
-    this.priestHealthBar.position.y += 0.1
   }
 
   private updateMovement(dt: number, now: number): void {
@@ -508,6 +707,13 @@ export class Game {
     world.normalize()
     this.playerDodge = { direction: world, remaining: BETA_TUNING.player.dodgeDurationSeconds }
     this.dodgeInvulnerableUntil = at + BETA_TUNING.player.dodgeInvulnerabilityMs
+    this.effects.afterimage(this.player, world)
+    this.effects.puff(new THREE.Vector3(this.player.position.x, 0.045, this.player.position.z), 0.8)
+  }
+
+  private beginSwordSwing(): void {
+    this.swordSwingSeconds = SWORD_SWING_SECONDS
+    this.effects.slash(this.player.position, this.player.rotation.y)
   }
 
   private advanceEnemyCombat(now: number, dt: number): void {
@@ -518,7 +724,8 @@ export class Game {
       const previous = enemy.state
       const next = advanceEnemyCombat(previous, now, BETA_TUNING.enemy.combat)
       enemy.state = next
-      enemy.root.scale.y = next.phase === 'telegraphing' ? 0.72 : 1
+      enemy.root.scale.y = (next.phase === 'telegraphing' ? 0.72 : 1) * (enemy.root.userData.baseModelScale ?? 1)
+      enemy.animate(now * 0.001, next.phase)
       if (hasUnansweredAttackExpired(previous, next)) {
         if (inCurrentZone && previous.incomingAttackResult === null) {
           const distance = enemy.root.position.distanceTo(this.player.position)
@@ -531,9 +738,33 @@ export class Game {
       const distance = delta.length()
       if (distance <= BETA_TUNING.enemy.aggroDistance && distance > BETA_TUNING.enemy.attackDistance && (enemy.state.phase === 'waiting' || enemy.state.phase === 'recovering')) {
         delta.normalize()
+        let moveX = delta.x
+        let moveZ = delta.z
+        let speed: number = BETA_TUNING.enemy.movementSpeed
+        if (enemy.kind === 'beast') {
+          const zigzag = Math.sin(now * 0.012 + enemy.behaviorPhase * 5) * BETA_TUNING.enemy.behavior.beastZigzag
+          moveX -= delta.z * zigzag
+          moveZ += delta.x * zigzag
+          speed = BETA_TUNING.enemy.behavior.beastSpeed
+        } else if (distance <= BETA_TUNING.enemy.behavior.childFearRadius) {
+          const behavior = BETA_TUNING.enemy.behavior
+          const cycle = ((now * 0.001 + enemy.behaviorPhase) % behavior.childChargePeriodSeconds + behavior.childChargePeriodSeconds)
+            % behavior.childChargePeriodSeconds
+          if (cycle < behavior.childChargeDurationSeconds) {
+            // The child-creature overcomes its fear in short, readable lunges toward the blessed flame.
+            speed = behavior.childChargeSpeed
+          } else {
+            // Between lunges it skirts the sword's reach while keeping pressure on the knight.
+            const side = enemy.behaviorPhase % 2 < 1 ? 1 : -1
+            moveX = -delta.x * behavior.childRetreatWeight - delta.z * behavior.childOrbitWeight * side
+            moveZ = -delta.z * behavior.childRetreatWeight + delta.x * behavior.childOrbitWeight * side
+            speed = behavior.childApproachSpeed
+          }
+        }
+        const movementLength = Math.hypot(moveX, moveZ) || 1
         const old = enemy.root.position.clone()
-        enemy.root.position.x += delta.x * BETA_TUNING.enemy.movementSpeed * dt
-        enemy.root.position.z += delta.z * BETA_TUNING.enemy.movementSpeed * dt
+        enemy.root.position.x += moveX / movementLength * speed * dt
+        enemy.root.position.z += moveZ / movementLength * speed * dt
         const area = this.blockersForActiveZone()
         if (area.blockers.some(rect => enemy.root.position.x > rect.minX - 0.3 && enemy.root.position.x < rect.maxX + 0.3 && enemy.root.position.z > rect.minZ - 0.3 && enemy.root.position.z < rect.maxZ + 0.3)) enemy.root.position.copy(old)
         enemy.root.lookAt(this.player.position.x, enemy.root.position.y, this.player.position.z)
@@ -550,14 +781,14 @@ export class Game {
         if (activeCount >= BETA_TUNING.enemy.maxConcurrentAttacks) break
         if (enemy.root.position.distanceTo(this.player.position) > BETA_TUNING.enemy.attackDistance) continue
         enemy.state = beginEnemyTelegraph(enemy.state, now, BETA_TUNING.enemy.combat)
-        enemy.root.scale.y = 0.72
+        enemy.root.scale.y = 0.72 * (enemy.root.userData.baseModelScale ?? 1)
         activeCount += 1
       }
     }
 
-    if (this.state.phase === 'priest' && this.priestCombat && this.priestDefeatCountdown === null) {
+    if (this.state.phase === 'priest' && this.priestCombat && this.priestDefeatCountdown === null && this.priestKnockdownRemaining <= 0) {
       this.advancePriestCombat(now)
-    } else if (this.state.phase === 'priest' && this.priestCombat && this.priestDefeatCountdown !== null) {
+    } else if (this.state.phase === 'priest' && this.priestCombat && this.priestDefeatCountdown !== null && this.priestKnockdownRemaining <= 0) {
       this.advancePriestCombat(now, true)
     }
     this.refreshIncomingAttackWindow()
@@ -634,6 +865,8 @@ export class Game {
         state: this.priestCombat!,
         attackOrigin: null,
         attackDirection: null,
+        animate: this.animatePriest,
+        behaviorPhase: 0,
       },
       distance: this.player.position.distanceTo(this.priest.position),
     })
@@ -671,6 +904,7 @@ export class Game {
     this.resolveExpiredIncomingAttack(enemy.id, previous, result.state, enemy.root.position, BETA_TUNING.enemy.hitDistance, BETA_TUNING.enemy.attackDamage, 'enemy')
     enemy.state = result.state
     if (result.status !== 'resolved') return
+    this.triggerImpact(enemy.root.position, hitKind !== 'normal')
     if (hitKind !== 'counter') this.combo = comboState
     if (hitKind === 'counter' || hitKind === 'finisher') {
       const away = enemy.root.position.clone().sub(this.player.position).setY(0)
@@ -684,6 +918,9 @@ export class Game {
         this.attackWindowSink(null)
       }
       const villageCleared = enemy.zone === 'village' && enemy.kind === 'beast' && this.areAllVillageBeastsDefeated()
+      if (enemy.kind === 'beast') {
+        this.pendingInvestigationNote = 'Les bêtes ont les yeux entièrement noirs… Elles fuient la lumière du soleil, mais se jettent sur ma lame.'
+      }
       this.showStatus(villageCleared
         ? 'Toutes les bêtes du village et de la place sont vaincues. Le passage vers les bois est ouvert.'
         : 'Le chevalier consigne quelques observations dans son carnet.')
@@ -699,6 +936,8 @@ export class Game {
     if (result.status !== 'resolved') return
     if (result.reason === 'parry-succeeded') {
       this.counterOpportunities.set(enemy.id, command.at + BETA_TUNING.enemy.counterOpportunityMs)
+      this.effects.sparks(this.player.position.clone().add(new THREE.Vector3(0, 1.02, 0)), enemy.root.position.clone().sub(this.player.position))
+      this.triggerImpact(this.player.position, true, '#b17c4c')
       this.showStatus('Parade réussie : touchez à nouveau pour contre-attaquer.')
     }
     else if (result.reason === 'parry-missed') {
@@ -737,7 +976,8 @@ export class Game {
       this.priestCombat = result.state
       // Finisher and counter resolve with their own reasons; every resolved attack is a landed hit.
       if (result.status !== 'resolved') return false
-      const lucky = recordKnightHit(this.state, Math.random())
+      this.triggerImpact(this.priest.position, command.hitKind !== 'normal', '#792323')
+      const lucky = recordKnightHit(this.state, this.random())
       if (lucky.luckyHit) {
         this.state = lucky.state
         this.priestDefeatCountdown ??= BETA_TUNING.priest.forcedDefeatDelaySeconds
@@ -750,7 +990,6 @@ export class Game {
         this.showStatus(command.hitKind === 'counter' ? 'Le contre spécial atteint le prêtre.' : command.hitKind === 'finisher' ? 'Le troisième coup atteint le prêtre.' : 'Le coup entame à peine la barre de vie du prêtre.')
       }
       if (command.hitKind === 'finisher' || command.hitKind === 'counter') this.knockPriestBack()
-      this.updatePriestHealthBar()
       this.refreshIncomingAttackWindow()
       return true
     }
@@ -761,11 +1000,15 @@ export class Game {
     if (result.status !== 'resolved') return false
     if (result.reason === 'parry-succeeded') {
       this.counterOpportunities.set('priest', command.at + BETA_TUNING.enemy.counterOpportunityMs)
+      this.effects.sparks(this.player.position.clone().add(new THREE.Vector3(0, 1.02, 0)), this.priest.position.clone().sub(this.player.position))
+      this.triggerImpact(this.player.position, true, '#b17c4c')
       this.showStatus('Parade réussie : touchez à nouveau pour contre-attaquer le prêtre.')
     }
     else if (result.reason === 'parry-missed') {
       this.showStatus('Le prêtre projette le chevalier et attend qu’il se relève.')
       this.knockPlayerBack()
+      this.priestKnockdownRemaining = BETA_TUNING.priest.knockdownSeconds
+      this.setGuarding(false)
       this.receiveDamage(BETA_TUNING.priest.baseAttackDamage, 'priest')
     } else if (result.reason === 'dodge-perfect') {
       this.counterOpportunities.set('priest', command.at + BETA_TUNING.enemy.counterOpportunityMs)
@@ -778,15 +1021,18 @@ export class Game {
   private receiveDamage(amount: number, source: 'enemy' | 'priest'): void {
     const now = performance.now()
     if (now <= this.dodgeInvulnerableUntil) return
+    this.prayerAnimationRemaining = 0
+    this.triggerImpact(this.player.position, true, '#a53a32')
     this.combo = createSwordComboState()
-    this.state = takeDamage(this.state, amount)
+    const appliedDamage = this.guarding ? amount * BETA_TUNING.player.guardDamageMultiplier : amount
+    this.state = takeDamage(this.state, appliedDamage)
     if (source === 'priest') this.state = changeImpurity(this.state, BETA_TUNING.impurity.priestHitPenalty)
     if (this.state.health > 0) {
-      this.showStatus('Le chevalier est touché.')
+      this.showStatus(this.guarding ? 'La garde amortit le coup.' : 'Le chevalier est touché.')
       return
     }
     if (this.state.phase === 'priest') {
-      this.finishAtWake()
+      this.beginPriestEnding()
       return
     }
     const before = this.player.position.clone()
@@ -805,6 +1051,7 @@ export class Game {
     this.player.position.copy(location)
     this.player.scale.setScalar(1)
     this.respawnAnimation = BETA_TUNING.player.respawnAnimationSeconds
+    this.respawnRecoverySeconds = BETA_TUNING.player.respawnAnimationSeconds
     this.dodgeInvulnerableUntil = now + BETA_TUNING.player.dodgeInvulnerabilityMs
     this.combatSilenceSeconds = 0
     this.showStatus('Le chevalier reprend son souffle, vivant, à quelques pas du lieu de sa chute.')
@@ -818,6 +1065,56 @@ export class Game {
     this.respawnAnimation = BETA_TUNING.priest.knockbackAnimationSeconds
   }
 
+  private beginPriestEnding(): void {
+    this.mode = 'ending'
+    this.priestDefeatCountdown = null
+    this.priestKnockdownRemaining = 0
+    this.prayerAnimationRemaining = 0
+    this.playerDodge = null
+    this.setGuarding(false)
+    this.attackWindowSink(null)
+    this.activeAttackerId = null
+    this.priestEndingElapsed = 0
+    this.priestBiteTriggered = false
+    this.player.position.y = -0.22
+    this.player.rotation.z = 0.68
+
+    const direction = this.player.position.clone().sub(this.priest.position).setY(0)
+    if (direction.lengthSq() < 0.01) direction.set(0, 0, 1)
+    direction.normalize()
+    this.priestEndingStart.copy(this.priest.position)
+    this.priestEndingTarget.copy(this.player.position).addScaledVector(direction, -0.82)
+    this.priestEndingTarget.y = 0
+    this.priest.lookAt(this.player.position.x, 1, this.player.position.z)
+  }
+
+  private advancePriestEnding(dt: number): void {
+    const previous = this.priestEndingElapsed
+    this.priestEndingElapsed += dt
+    const approach = THREE.MathUtils.smoothstep(this.priestEndingElapsed, 0, 1.2)
+    this.priest.position.lerpVectors(this.priestEndingStart, this.priestEndingTarget, approach)
+    this.priest.lookAt(this.player.position.x, 1, this.player.position.z)
+    this.animatePriest(performance.now() * 0.001, 'attacking')
+
+    if (!this.priestBiteTriggered && previous < 1.2 && this.priestEndingElapsed >= 1.2) {
+      this.priestBiteTriggered = true
+      const bite = this.player.position.clone()
+      bite.y += 0.82
+      this.effects.burst(bite, '#762722', 20, 3.6)
+      if (!this.reducedMotion) this.cameraFollow.addShake(0.8)
+    }
+    if (this.priestEndingElapsed >= 8.5) this.finishAtWake()
+  }
+
+  private triggerImpact(position: THREE.Vector3, heavy = false, bloodColor: THREE.ColorRepresentation = '#762722'): void {
+    const point = position.clone()
+    point.y += 0.75
+    this.effects.burst(point, bloodColor, heavy ? 12 : 7, heavy ? 5.8 : 4.2)
+    this.effects.burst(point, '#d99c58', heavy ? 7 : 4, heavy ? 6.4 : 4.6)
+    if (!this.reducedMotion) this.cameraFollow.addShake(heavy ? 0.95 : 0.68)
+    this.hitstopSeconds = Math.max(this.hitstopSeconds, heavy ? 0.065 : 0.05)
+  }
+
   private knockPriestBack(): void {
     const direction = this.priest.position.clone().sub(this.player.position).setY(0)
     if (direction.lengthSq() < 0.01) direction.set(1, 0, 0)
@@ -829,7 +1126,6 @@ export class Game {
     destination.z = THREE.MathUtils.clamp(destination.z, bounds.minZ + radius, bounds.maxZ - radius)
     const displacement = destination.sub(this.priest.position)
     this.priest.position.add(displacement)
-    this.priestHealthBar.position.add(displacement)
   }
 
   private countNearbyEnemies(): number {
@@ -856,10 +1152,50 @@ export class Game {
     else if (this.state.phase === 'exploration') this.state = changeImpurity(this.state, -BETA_TUNING.impurity.recoveryPerSecond * dt)
   }
 
+  private applyZoneAtmosphere(zone: ZoneId): void {
+    const atmosphere = ZONE_ATMOSPHERES[zone]
+    this.atmosphere = atmosphere
+    if (this.scene.background instanceof THREE.Color) this.scene.background.set(atmosphere.background)
+    else this.scene.background = new THREE.Color(atmosphere.background)
+    if (this.scene.fog instanceof THREE.Fog) {
+      this.scene.fog.color.set(atmosphere.fog)
+      this.scene.fog.near = atmosphere.fogNear
+      this.scene.fog.far = atmosphere.fogFar
+    } else this.scene.fog = new THREE.Fog(atmosphere.fog, atmosphere.fogNear, atmosphere.fogFar)
+    this.hemisphere.color.set(atmosphere.hemisphereSky)
+    this.hemisphere.groundColor.set(atmosphere.hemisphereGround)
+    this.keyLight.color.set(atmosphere.keyColor)
+    this.keyLight.intensity = atmosphere.keyIntensity
+  }
+
+  private prayerPose(): number {
+    if (this.prayerAnimationRemaining <= 0) return 0
+    const duration = BETA_TUNING.impurity.prayerAnimationSeconds
+    const progress = 1 - this.prayerAnimationRemaining / duration
+    const ease = (value: number) => {
+      const t = THREE.MathUtils.clamp(value, 0, 1)
+      return t * t * (3 - 2 * t)
+    }
+    if (progress < 0.24) return ease(progress / 0.24)
+    if (progress > 0.76) return 1 - ease((progress - 0.76) / 0.24)
+    return 1
+  }
+
+  private advancePrayer(dt: number): void {
+    if (this.prayerAnimationRemaining <= 0) return
+    const duration = BETA_TUNING.impurity.prayerAnimationSeconds
+    const elapsed = Math.min(dt, this.prayerAnimationRemaining)
+    this.state = changeImpurity(this.state, -BETA_TUNING.impurity.prayerReduction * elapsed / duration)
+    this.prayerAnimationRemaining = Math.max(0, this.prayerAnimationRemaining - elapsed)
+  }
+
   private updateImpurityPresentation(): void {
     const impurity = this.state.impurity
-    if (this.scene.fog instanceof THREE.Fog) this.scene.fog.far = 70 - impurity * 26
-    this.hemisphere.intensity = 1.25 - impurity * 0.38
+    if (this.scene.fog instanceof THREE.Fog) {
+      this.scene.fog.far = Math.max(this.atmosphere.fogNear + 12, this.atmosphere.fogFar - impurity * 26)
+    }
+    this.hemisphere.intensity = Math.max(0.35, this.atmosphere.hemisphereIntensity - impurity * 0.38)
+    this.keyLight.intensity = Math.max(this.atmosphere.keyIntensity * 0.55, this.atmosphere.keyIntensity - impurity * 0.32)
     if (impurity >= BETA_TUNING.impurity.highThreshold) {
       this.player.rotation.z = Math.sin(this.state.elapsed * 3.2) * 0.025
     } else this.player.rotation.z = 0
@@ -871,7 +1207,6 @@ export class Game {
     if (this.player.position.distanceTo(priestPosition) > BETA_TUNING.priest.triggerDistance) return
     this.state = beginPriestFight({ ...this.state, nearbyEnemies: 1 })
     this.priest.visible = true
-    this.priestHealthBar.visible = true
     this.priestCombat = createEnemyCombatState('priest', 1000, now)
     this.priestCombat = beginEnemyTelegraph(this.priestCombat, now, BETA_TUNING.priest.combat)
     this.activeAttackerId = 'priest'
@@ -879,12 +1214,8 @@ export class Game {
     this.showStatus('Le prêtre frappe le premier. La barre de vie est visible; le chevalier doit résister.')
   }
 
-  private updatePriestHealthBar(): void {
-    const fill = this.priestHealthBar.getObjectByName('priest-health-fill') as THREE.Mesh | undefined
-    if (fill) fill.scale.x = Math.max(0.01, this.state.priestHealth / this.state.priestMaxHealth)
-  }
-
   private finishAtWake(): void {
+    this.setGuarding(false)
     this.state = endBetaAtWake(this.state)
     this.mode = 'wake'
     this.attackWindowSink(null)
@@ -940,6 +1271,7 @@ export class Game {
     this.zones.get(origin)!.group.visible = false
     this.zones.get(destination)!.group.visible = true
     this.state = enterZone(this.state, destination)
+    this.applyZoneAtmosphere(destination)
     const reverseExit = this.zones.get(destination)!.exits.find(exit => exit.destination === origin)
     if (reverseExit) {
       const towardInterior = new THREE.Vector3(-reverseExit.position.x, 0, -reverseExit.position.z)

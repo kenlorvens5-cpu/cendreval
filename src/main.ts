@@ -22,13 +22,29 @@ function boot(): void {
   const game = new Game(renderer, input)
   let loop: GameLoop
   let ui: Ui
+  let shownInvestigationNoteId = 0
+
+  const syncInvestigationNote = () => {
+    const note = game.currentInvestigationNote
+    if (!note) {
+      if (shownInvestigationNoteId !== 0) {
+        ui.hideInvestigationNote()
+        shownInvestigationNoteId = 0
+      }
+      return
+    }
+    if (note.id === shownInvestigationNoteId) return
+    shownInvestigationNoteId = note.id
+    ui.showInvestigationNote(note.text, game.getKnightPortraitPixels())
+  }
 
   const pause = () => {
     if (game.mode !== 'playing') return
     if (game.pause()) ui.show('pause')
     else ui.updateHud(game.state, {
-      canPause: game.canPause,
+      canPause: game.canPause && !game.isPraying,
       canPray: game.canPrayNow,
+      isPraying: game.isPraying,
       interactionPrompt: game.interactionPrompt,
       statusMessage: game.currentStatusMessage,
       priestHealthPercent: game.priestHealthPercent,
@@ -57,7 +73,7 @@ function boot(): void {
     pray: () => game.pray(),
   })
 
-  new TouchControls(uiRoot, input, () => game.mode === 'playing')
+  new TouchControls(uiRoot, input, () => game.mode === 'playing', guarding => game.setGuarding(guarding))
   const combatInput = new TouchCombatRouter()
   game.setAttackWindowSink(attackWindow => {
     window.dispatchEvent(new CustomEvent<IncomingAttackWindow | null>(INCOMING_ATTACK_WINDOW_EVENT, { detail: attackWindow }))
@@ -65,6 +81,25 @@ function boot(): void {
   window.addEventListener(TOUCH_GESTURE_EVENT, event => {
     const gesture = (event as CustomEvent<RecognizedTouchGesture>).detail
     const action = combatInput.route(gesture)
+    if (action) window.dispatchEvent(new CustomEvent<CombatActionCommand>(COMBAT_ACTION_EVENT, { detail: action }))
+  })
+  // Desktop playtests use a left click in place of the mobile tap gesture.
+  canvas.addEventListener('pointerup', event => {
+    if (event.pointerType !== 'mouse' || event.button !== 0 || event.target !== canvas || game.mode !== 'playing') return
+    const action = combatInput.route({
+      kind: 'tap',
+      pointerId: event.pointerId,
+      startedAt: event.timeStamp,
+      endedAt: event.timeStamp,
+      startX: event.clientX,
+      startY: event.clientY,
+      endX: event.clientX,
+      endY: event.clientY,
+      deltaX: 0,
+      deltaY: 0,
+      distance: 0,
+      durationMs: 0,
+    })
     if (action) window.dispatchEvent(new CustomEvent<CombatActionCommand>(COMBAT_ACTION_EVENT, { detail: action }))
   })
   window.addEventListener(COMBAT_ACTION_EVENT, event => {
@@ -82,22 +117,28 @@ function boot(): void {
         if (game.mode === 'playing') pause()
         else if (game.mode === 'paused') resume()
       }
-      if (game.mode === 'playing') game.step(dt)
+      if (game.mode === 'playing' || game.mode === 'ending') game.step(dt)
     },
     render: (_alpha, frameSeconds) => {
       game.render(frameSeconds)
+      ui.setImpurityPresentation(game.state.impurity)
+      syncInvestigationNote()
       if (game.mode === 'wake') {
         if (ui.screen !== 'wake') ui.show('wake')
+      } else if (game.mode === 'ending') {
+        if (ui.screen !== 'ending') ui.show('ending')
+        ui.setEndingPresentation(game.priestEndingBlackout, game.priestEndingMessage)
       } else if (game.mode === 'playing' || game.mode === 'paused') {
         ui.updateHud(game.state, {
-          canPause: game.canPause,
+          canPause: game.canPause && !game.isPraying,
           canPray: game.canPrayNow,
+          isPraying: game.isPraying,
           interactionPrompt: game.interactionPrompt,
           statusMessage: game.currentStatusMessage,
           priestHealthPercent: game.priestHealthPercent,
         })
       }
-      loop.paused = game.mode !== 'playing'
+      loop.paused = game.mode !== 'playing' && game.mode !== 'ending'
     },
   })
   loop.start()

@@ -61,14 +61,14 @@ describe('touch gesture recognition', () => {
     expect(recognizer.pointerUp(1, 280, 120, 900)).toBeNull()
   })
 
-  it('cancels a candidate when a second pointer appears and stays blocked until all lift', () => {
+  it('recognizes separate gestures while two pointers are active', () => {
     const recognizer = new TouchGestureRecognizer()
     begin(recognizer)
     recognizer.pointerMove(1, 260, 120)
     recognizer.pointerDown(2, 300, 200, 150, true)
     expect(recognizer.isMultiTouch).toBe(true)
-    expect(recognizer.pointerUp(1, 260, 120, 200)).toBeNull()
-    recognizer.pointerUp(2, 300, 200, 210)
+    expect(recognizer.pointerUp(1, 260, 120, 200)).toMatchObject({ kind: 'swipe', direction: 'right' })
+    expect(recognizer.pointerUp(2, 300, 200, 210)).toMatchObject({ kind: 'tap' })
     expect(recognizer.isMultiTouch).toBe(false)
 
     begin(recognizer, 3)

@@ -4,11 +4,19 @@ import { TouchGestureRecognizer, type RecognizedTouchGesture } from './gesture-r
 export const TOUCH_GESTURE_EVENT = 'cendreval:touch-gesture'
 const JOYSTICK_ZONE_RATIO = 0.48
 const JOYSTICK_RADIUS = 54
+const GUARD_HOLD_MS = 160
+const GUARD_DRIFT_CANCEL_PX = 25
 const EXCLUDED_TARGETS = 'button, a, input, textarea, select, [role="button"], [data-no-gesture]'
 
 /** Left-side joystick plus neutral right-side gesture recognition for the beta. */
 export class TouchControls {
   private joystickPointerId: number | null = null
+  private combatPointerId: number | null = null
+  private guardTimer: number | null = null
+  private guardTriggered = false
+  private guardActive = false
+  private readonly guardKeys = new Set<string>()
+  private combatOrigin = { x: 0, y: 0 }
   private origin = { x: 0, y: 0 }
   private readonly stick: HTMLElement
   private readonly knob: HTMLElement
@@ -16,7 +24,12 @@ export class TouchControls {
   private readonly recognizer = new TouchGestureRecognizer()
   private readonly listeners: Array<() => void> = []
 
-  constructor(root: HTMLElement, private readonly input: Input, private readonly active: () => boolean) {
+  constructor(
+    root: HTMLElement,
+    private readonly input: Input,
+    private readonly active: () => boolean,
+    private readonly onGuard: (guarding: boolean) => void = () => undefined,
+  ) {
     const layer = root.querySelector<HTMLElement>('.touch')!
     this.stick = layer.querySelector<HTMLElement>('.touch-stick')!
     this.knob = this.stick.querySelector<HTMLElement>('i')!
@@ -32,14 +45,9 @@ export class TouchControls {
 
       const onCanvas = event.target === this.canvas
       const leftZone = event.clientX <= window.innerWidth * JOYSTICK_ZONE_RATIO
-      const eligibleGesture = this.active() && onCanvas && !leftZone && !this.isInteractive(event)
+      const eligibleGesture = this.active() && onCanvas && !leftZone && this.combatPointerId === null && !this.isInteractive(event)
       this.recognizer.pointerDown(event.pointerId, event.clientX, event.clientY, event.timeStamp, eligibleGesture)
-
-      if (this.recognizer.isMultiTouch) {
-        this.resetJoystick()
-        event.preventDefault()
-        return
-      }
+      if (eligibleGesture) this.beginCombatPointer(event)
       if (!this.active() || !onCanvas) return
 
       // Keep the existing convention: every touch beginning in the left 48% controls movement.
@@ -55,7 +63,6 @@ export class TouchControls {
 
     this.listen(window, 'pointermove', event => {
       if (event.pointerType !== 'touch') return
-      if (this.recognizer.isMultiTouch) return
       if (event.pointerId === this.joystickPointerId) {
         let dx = event.clientX - this.origin.x
         let dy = event.clientY - this.origin.y
@@ -68,19 +75,38 @@ export class TouchControls {
         this.input.setTouchMove(dx / JOYSTICK_RADIUS, -dy / JOYSTICK_RADIUS)
       } else {
         this.recognizer.pointerMove(event.pointerId, event.clientX, event.clientY)
+        this.updateCombatPointer(event)
       }
     }, { capture: true, passive: false })
 
     this.listen(window, 'pointerup', event => this.finishPointer(event, false), { capture: true })
     this.listen(window, 'pointercancel', event => this.finishPointer(event, true), { capture: true })
     this.listen(window, 'lostpointercapture', event => this.finishPointer(event, true), { capture: true })
+    this.listen(window, 'keydown', event => {
+      if (event.code === 'ShiftLeft' || event.code === 'ShiftRight') {
+        this.guardKeys.add(event.code)
+        this.syncGuarding()
+      }
+    })
+    this.listen(window, 'keyup', event => {
+      if (event.code === 'ShiftLeft' || event.code === 'ShiftRight') {
+        this.guardKeys.delete(event.code)
+        this.syncGuarding()
+      }
+    })
+    this.listen(window, 'blur', () => {
+      this.guardKeys.clear()
+      this.resetCombatPointer()
+    })
   }
 
   dispose(): void {
     for (const off of this.listeners) off()
     this.listeners.length = 0
     this.recognizer.cancelAll()
+    this.guardKeys.clear()
     this.resetJoystick()
+    this.resetCombatPointer()
   }
 
   private listen<K extends keyof WindowEventMap>(target: Window, type: K, fn: (event: WindowEventMap[K]) => void, options?: AddEventListenerOptions): void {
@@ -92,6 +118,9 @@ export class TouchControls {
   private finishPointer(event: PointerEvent, cancelled: boolean): void {
     if (event.pointerType !== 'touch') return
     if (event.pointerId === this.joystickPointerId) this.resetJoystick()
+    const wasCombatPointer = event.pointerId === this.combatPointerId
+    const suppressGesture = wasCombatPointer && this.guardTriggered
+    if (wasCombatPointer) this.resetCombatPointer()
 
     if (cancelled) {
       this.recognizer.pointerCancel(event.pointerId)
@@ -99,7 +128,48 @@ export class TouchControls {
     }
 
     const gesture = this.recognizer.pointerUp(event.pointerId, event.clientX, event.clientY, event.timeStamp)
-    if (gesture && this.active()) this.dispatchGesture(gesture)
+    if (!suppressGesture && gesture && this.active()) this.dispatchGesture(gesture)
+  }
+
+  private beginCombatPointer(event: PointerEvent): void {
+    this.combatPointerId = event.pointerId
+    this.combatOrigin = { x: event.clientX, y: event.clientY }
+    this.guardTriggered = false
+    this.guardTimer = window.setTimeout(() => {
+      this.guardTimer = null
+      if (this.combatPointerId !== event.pointerId || !this.active()) return
+      this.guardTriggered = true
+      this.syncGuarding()
+    }, GUARD_HOLD_MS)
+  }
+
+  private updateCombatPointer(event: PointerEvent): void {
+    if (event.pointerId !== this.combatPointerId) return
+    const distance = Math.hypot(event.clientX - this.combatOrigin.x, event.clientY - this.combatOrigin.y)
+    if (distance <= GUARD_DRIFT_CANCEL_PX) return
+    if (this.guardTimer !== null) {
+      window.clearTimeout(this.guardTimer)
+      this.guardTimer = null
+    }
+    if (this.guardTriggered) {
+      this.guardTriggered = false
+      this.syncGuarding()
+    }
+  }
+
+  private syncGuarding(): void {
+    const guarding = this.active() && (this.guardTriggered || this.guardKeys.size > 0)
+    if (this.guardActive === guarding) return
+    this.guardActive = guarding
+    this.onGuard(guarding)
+  }
+
+  private resetCombatPointer(): void {
+    if (this.guardTimer !== null) window.clearTimeout(this.guardTimer)
+    this.guardTimer = null
+    this.combatPointerId = null
+    this.guardTriggered = false
+    this.syncGuarding()
   }
 
   private dispatchGesture(gesture: RecognizedTouchGesture): void {

@@ -31,49 +31,36 @@ const DIRECTIONS: GestureDirection[] = ['right', 'up-right', 'up', 'up-left', 'l
 
 /** Recognizes neutral touch candidates only. It deliberately does not map them to attack or dodge. */
 export class TouchGestureRecognizer {
-  private readonly pointers = new Set<number>()
-  private gesture: GestureTrack | null = null
-  private multiTouchBlocked = false
+  private readonly pointers = new Map<number, GestureTrack | null>()
 
-  get isMultiTouch(): boolean { return this.multiTouchBlocked }
+  get isMultiTouch(): boolean { return this.pointers.size > 1 }
 
   pointerDown(id: number, x: number, y: number, time: number, eligible: boolean): void {
     if (this.pointers.has(id)) return
-    this.pointers.add(id)
-    if (this.pointers.size > 1) {
-      this.multiTouchBlocked = true
-      this.gesture = null
-      return
-    }
-    if (!this.multiTouchBlocked && eligible) this.gesture = { id, x, y, time, eligible, maxExcursion: 0 }
+    this.pointers.set(id, eligible ? { id, x, y, time, eligible, maxExcursion: 0 } : null)
   }
 
   pointerMove(id: number, x: number, y: number): void {
-    if (!this.gesture || this.gesture.id !== id) return
-    this.gesture.maxExcursion = Math.max(this.gesture.maxExcursion, Math.hypot(x - this.gesture.x, y - this.gesture.y))
+    const track = this.pointers.get(id)
+    if (!track) return
+    track.maxExcursion = Math.max(track.maxExcursion, Math.hypot(x - track.x, y - track.y))
   }
 
   pointerUp(id: number, x: number, y: number, time: number): RecognizedTouchGesture | null {
     if (!this.pointers.has(id)) return null
-    const track = this.gesture?.id === id && !this.multiTouchBlocked ? this.gesture : null
+    const track = this.pointers.get(id) ?? null
     if (track) this.pointerMove(id, x, y)
     const result = track ? this.classify(track, x, y, time) : null
     this.pointers.delete(id)
-    this.gesture = null
-    if (this.pointers.size === 0) this.multiTouchBlocked = false
     return result
   }
 
   pointerCancel(id: number): void {
-    if (!this.pointers.delete(id)) return
-    if (this.gesture?.id === id || this.pointers.size > 0) this.gesture = null
-    if (this.pointers.size === 0) this.multiTouchBlocked = false
+    this.pointers.delete(id)
   }
 
   cancelAll(): void {
     this.pointers.clear()
-    this.gesture = null
-    this.multiTouchBlocked = false
   }
 
   private classify(track: GestureTrack, endX: number, endY: number, endTime: number): RecognizedTouchGesture | null {

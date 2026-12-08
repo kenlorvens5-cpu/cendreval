@@ -17,7 +17,6 @@ import type { SwordComboState } from '../src/game/sword-combo'
 
 type GameCombatInternals = {
   priest: Group
-  priestHealthBar: Group
   priestCombat: EnemyCombatState | null
   combo: SwordComboState
   counterOpportunities: Map<string, number>
@@ -25,17 +24,16 @@ type GameCombatInternals = {
   pots: { root: Object3D }[]
 }
 
-function createPriestFight(): { game: Game; internals: GameCombatInternals } {
+function createPriestFight(random: () => number): { game: Game; internals: GameCombatInternals } {
   const renderer = { canvas: {} as HTMLCanvasElement } as unknown as Renderer
   const input = { endFrame: () => undefined } as unknown as Input
-  const game = new Game(renderer, input)
+  const game = new Game(renderer, input, random)
   game.start()
   game.state = beginPriestFight({ ...game.state, zone: 'catacombs' })
   const internals = game as unknown as GameCombatInternals
   internals.enemies.forEach(enemy => { enemy.root.visible = false })
   internals.pots.forEach(pot => { pot.root.visible = false })
   internals.priest.position.set(0, 0, 0)
-  internals.priestHealthBar.position.set(0, 0.1, 0)
   game.player.position.set(0, 0, 1)
   return { game, internals }
 }
@@ -52,8 +50,8 @@ afterEach(() => vi.restoreAllMocks())
 
 describe('priest fight hit integration', () => {
   it('applies finisher damage and rolls the 1% chance when the third combo hit interrupts a telegraph', () => {
-    const { game, internals } = createPriestFight()
-    const random = vi.spyOn(Math, 'random').mockReturnValue(0.5)
+    const random = vi.fn(() => 0.5)
+    const { game, internals } = createPriestFight(random)
     const at = 100
     internals.priestCombat = telegraphingPriest()
     internals.combo = {
@@ -61,7 +59,6 @@ describe('priest fight hit integration', () => {
       lastTapAt: at - BETA_TUNING.player.comboBeatMs,
     }
     const initialPriestPosition = internals.priest.position.clone()
-    const initialHealthBarPosition = internals.priestHealthBar.position.clone()
 
     game.handleCombatAction({ action: 'attack', at })
 
@@ -69,21 +66,16 @@ describe('priest fight hit integration', () => {
     expect(internals.priestCombat?.phase).toBe('recovering')
     expect(internals.priestCombat?.incomingAttackResult).toBe('interrupted')
     expect(internals.priest.position.distanceTo(initialPriestPosition)).toBeCloseTo(BETA_TUNING.enemy.knockbackDistance)
-    const displacement = internals.priest.position.clone().sub(initialPriestPosition)
-    expect(internals.priestHealthBar.position.distanceTo(initialHealthBarPosition.add(displacement))).toBeCloseTo(0)
     expect(random).toHaveBeenCalledTimes(1)
 
     game.start()
     const priestSpawn = buildZoneBlockout('catacombs').priestPosition!
-    const expectedHealthBarPosition = priestSpawn.clone()
-    expectedHealthBarPosition.y += 0.1
     expect(internals.priest.position.distanceTo(priestSpawn)).toBeCloseTo(0)
-    expect(internals.priestHealthBar.position.distanceTo(expectedHealthBarPosition)).toBeCloseTo(0)
   })
 
   it('applies counter damage and rolls the 1% chance after a perfectly timed parry', () => {
-    const { game, internals } = createPriestFight()
-    const random = vi.spyOn(Math, 'random').mockReturnValue(0.5)
+    const random = vi.fn(() => 0.5)
+    const { game, internals } = createPriestFight(random)
     const attacking = advanceEnemyCombat(telegraphingPriest(), BETA_TUNING.priest.combat.telegraphMs, BETA_TUNING.priest.combat)
     const parryAt = attacking.incomingAttackWindow!.parryStartsAt
     const parried = resolveCombatCommand(
